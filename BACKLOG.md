@@ -92,14 +92,18 @@ each phase's reasoning verbatim.
 **Acceptance:** council output shows all three phases + synthesis; works from a sober session;
 documented in README with the experiment citation.
 
-## B4 — Stage re-basing to the measured peak + evals regression gate
+## B4 — Stage re-basing to the measured peak + evals regression gate (DONE 2026-11-29)
 
 **Why:** stages were set from the literature table; we now have our own measurement (peak 0.6‰).
-**Scope:** euphoria 0.3–0.9, excitement 0.9–1.8, confusion 1.8–2.8; lock `sampling_hint` for the
-euphoria peak; add an evals regression rule: any persona/stage change must rerun the matrix and
-keep the 0.6‰ peak (documented in CONTRIBUTING or evals/README).
-**Acceptance:** updated stages.json + tests; rerun matrix shows peak at euphoria; note in
-EXPERIMENT.md if numbers shift.
+**Landed:** declared ranges re-based to the measured effective ones — euphoria 0.3–0.9,
+excitement 0.9–1.8, confusion 1.8–2.8 (the overlaps already truncated behavior to exactly
+these boundaries, so the change is declaration-only: iter2 prompts regenerate byte-identically,
+zero numbers shifted). Docs tables (README + both SKILL.md) now show the truthful ranges;
+EXPERIMENT.md carries a postscript. The regression gate lives in `tests/regression.test.mjs`:
+a lock on the euphoria boundaries + sampling_hint (the measured peak config), a byte-gate
+regenerating the iter2 prompts against the published data, and a peak-resolves-to-euphoria
+check; the process rule (persona/stage change ⇒ matrix rerun keeping the 0.6‰ peak) is
+documented in `evals/README.md`. 4 new tests (179 total, green).
 
 ## B5 — Remaining adapters (Claude Code landed; Codex/Gemini next)
 

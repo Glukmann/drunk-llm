@@ -74,9 +74,9 @@ The agent may also pour itself a shot — the state block shows it the `self-ser
 |---|---|---|
 | 0.0 | sober | Normal operation, no injection |
 | 0.1–0.5 | subclinical | Warmer, slightly more talkative, precision intact |
-| 0.3–1.2 | euphoria | **The productive zone** — confident, playful, decisive, zero hedging, bold ideas |
-| 0.9–2.5 | excitement | Louder and bigger; confidence outruns accuracy |
-| 1.8–3.0 | confusion | Fog, typos, lost threads; tools get "shaky" |
+| 0.3–0.9 | euphoria | **The productive zone** — confident, playful, decisive, zero hedging, bold ideas |
+| 0.9–1.8 | excitement | Louder and bigger; confidence outruns accuracy |
+| 1.8–2.8 | confusion | Fog, typos, lost threads; tools get "shaky" |
 | 2.5–4.0 | stupor | Fragments; Bash/Edit/Write blocked (except the bottle) |
 | 3.5–5.0 | coma | Asleep; everything blocked; revive from a terminal |
 | >5.0 | overdose | Flatline; only `sober` brings it back |

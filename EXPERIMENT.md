@@ -162,3 +162,13 @@ tasks automatically (`tests/evals.test.mjs`).
 *Experiment conducted 2026-11-29 by the drunk-llm author and a Kimi Code agent. The ancient
 Greeks allegedly debated every idea twice — once sober, once drunk — and kept only what survived
 both. This is the LLM version of the drunk half.*
+
+## Postscript: stage re-basing (B4, 2026-11-29)
+
+The stage table originally shipped with literature-based declared ranges (euphoria 0.3–1.2,
+excitement 0.9–2.5, confusion 1.8–3.0) whose overlaps already truncated the *effective* ranges.
+After this experiment measured the peak at 0.6‰, the declared ranges were re-based to match the
+measured effective ones — euphoria 0.3–0.9, excitement 0.9–1.8, confusion 1.8–2.8. **No behavior
+changed** (the overlap resolution already produced these boundaries; the iter2 prompts regenerate
+byte-identically), and no numbers in this report shift. A regression gate now pins the measured
+configuration — see `evals/README.md`.

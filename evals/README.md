@@ -61,3 +61,21 @@ no internet needed to solve them.
 - Per-task matrix (earned/max per level).
 
 `evals/out/` is gitignored — runs are reproducible artifacts.
+
+## Regression gate (B4)
+
+The stage table and the personas are **measured artifacts**, not taste: the published iter2 run
+found the creative peak at 0.6‰ (euphoria), and `core/stages.json` declares the effective
+boundaries that measurement implies (euphoria 0.3–0.9, excitement 0.9–1.8, confusion 1.8–2.8).
+
+The rule: **any change to `core/stages.json` or `core/personas/` (default pack) must rerun the
+matrix and keep the 0.6‰ peak** before it ships. Mechanically this is enforced by
+`tests/regression.test.mjs`:
+
+1. A lock test pins the euphoria boundaries and its `sampling_hint` (the measured peak config).
+2. A byte-gate regenerates the iter2 prompts and diffs them against `evals/published/iter2/prompts/`
+   — any drift in stages, personas, or block format fails loudly.
+
+Intentional change (e.g. a persona-tuning iteration)? Rerun the matrix with fresh model runs,
+publish as `evals/published/iterN/`, update the gate to point at the new iter, and record the
+delta in `EXPERIMENT.md`. Never edit the gate to silence it without a rerun.

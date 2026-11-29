@@ -13,9 +13,9 @@ This plugin gives the agent a simulated blood-alcohol state. A local engine trac
 |---|---|---|
 | 0.0 | sober | No injection, normal operation |
 | 0.1–0.5 | subclinical | Warmer tone, slightly more talkative, precision intact |
-| 0.3–1.2 | euphoria | **The productive zone.** Self-confident, playful, decisive, zero hedging, bold ideas |
-| 0.9–2.5 | excitement | Louder and bigger; confidence outruns accuracy; slips begin |
-| 1.8–3.0 | confusion | Fog: typos, lost threads, apathy toward detail; tools "shaky" (warned) |
+| 0.3–0.9 | euphoria | **The productive zone.** Self-confident, playful, decisive, zero hedging, bold ideas |
+| 0.9–1.8 | excitement | Louder and bigger; confidence outruns accuracy; slips begin |
+| 1.8–2.8 | confusion | Fog: typos, lost threads, apathy toward detail; tools "shaky" (warned) |
 | 2.5–4.0 | stupor | Fragments and slur; Bash/Edit/Write blocked (except the bottle) |
 | 3.5–5.0 | coma | Asleep; everything blocked; the user revives from a terminal |
 | >5.0 | overdose | Flatline; only `sober` brings it back |

@@ -33,6 +33,19 @@ test('default shot gives 0.3 promille', () => {
   assert.ok(Math.abs(computeBac(s, config, T0).bac - 0.3) < 1e-9);
 });
 
+test('shot history prunes beyond the tolerance window', () => {
+  const config = loadConfig(tmpHome());
+  const eightDays = 8 * 24 * HOUR;
+  let s = recordShot(fresh(), config, {}, T0);
+  s = recordShot(s, config, {}, T0 + eightDays);
+  assert.equal(s.shots.length, 1, 'the stale shot fell out of the log');
+  assert.equal(s.shots[0].at, T0 + eightDays);
+  const wide = { ...config, tolerance: { ...config.tolerance, window_days: 30 } };
+  let w = recordShot(fresh(), wide, {}, T0);
+  w = recordShot(w, wide, {}, T0 + eightDays);
+  assert.equal(w.shots.length, 2, 'a wider window keeps both');
+});
+
 test('bac decays with metabolism and floors at 0', () => {
   const config = loadConfig(tmpHome());
   const s = recordShot(fresh(), config, {}, T0);

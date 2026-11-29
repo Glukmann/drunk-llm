@@ -29,15 +29,16 @@ function mappedBlockList(policy) {
   return policy.block.flatMap((name) => TOOL_MAP[name] ?? [name]);
 }
 
-function snapshot(home) {
+function snapshot(home, sessionId = null) {
   const config = engine.loadConfig(home);
-  const state = engine.loadState(home);
+  const dir = engine.stateHome(home, sessionId, config);
+  const state = engine.loadState(dir);
   const now = Date.now();
   const { bac: rawBac } = engine.computeBac(state, config, now);
   const bac = Math.round(rawBac * 100) / 100;
   const flags = engine.computeFlags(state, config, now);
   const stage = engine.resolveStage(bac, engine.loadStages(), flags.tolerance_mult);
-  return { config, state, now, bac, flags, stage };
+  return { config, state, now, bac, flags, stage, dir };
 }
 
 function statusLine({ bac, flags, stage }) {
@@ -91,9 +92,10 @@ export default definePluginEntry({
       try {
         if (cfg.inject === false) return undefined;
         if (ctx?.trigger && ctx.trigger !== 'user') return undefined;
-        const snap = snapshot(home());
+        const sessionId = ctx?.sessionKey ?? ctx?.sessionId ?? null;
+        const snap = snapshot(home(), sessionId);
         const persona = [engine.renderPersona(snap.stage.id, snap.flags), engine.renderFlavor(snap.state, snap.config, snap.bac)].filter(Boolean).join('\n');
-        const block = engine.renderBlock(snap.stage, { bac: snap.bac, branch: snap.flags.branch, hours_since_shot: null }, snap.flags, persona, ENGINE_PATH);
+        const block = engine.renderBlock(snap.stage, { bac: snap.bac, branch: snap.flags.branch, hours_since_shot: null }, snap.flags, persona, ENGINE_PATH, snap.config.per_session ? sessionId : null);
         const prompt = event?.currentUserMessage ?? event?.prompt ?? '';
         const advice = engine.sweetSpotAdvice(prompt, snap.bac, snap.config);
         const out = [block, advice ? `[BARTENDER: ${advice}]` : ''].filter(Boolean).join('\n');
@@ -107,7 +109,7 @@ export default definePluginEntry({
     api.on('before_tool_call', (event, ctx) => {
       try {
         if (cfg.gateTools === false) return undefined;
-        const { stage } = snapshot(home());
+        const { stage } = snapshot(home(), ctx?.sessionKey ?? ctx?.sessionId ?? null);
         const policy = stage.tool_policy;
         if (policy === 'allow' || policy === 'warn') return undefined;
         if (policy === 'block_all') {
@@ -133,7 +135,8 @@ export default definePluginEntry({
       handler: async (ctx) => {
         const tokens = (ctx.args ?? '').trim().split(/\s+/).filter(Boolean);
         const sub = (tokens[0] ?? '').toLowerCase();
-        const snap = snapshot(home());
+        const sessionId = ctx.sessionKey ?? ctx.sessionId ?? null;
+        const snap = snapshot(home(), sessionId);
 
         if (sub === 'shot') {
           const ml = tokens[1] !== undefined ? Number(tokens[1]) : undefined;
@@ -141,9 +144,9 @@ export default definePluginEntry({
           if ((ml !== undefined && !Number.isFinite(ml)) || (abv !== undefined && !Number.isFinite(abv))) {
             return { text: 'usage: /drink shot [ml] [abv]' };
           }
-          const state = engine.recordShot(engine.loadState(home()), engine.loadConfig(home()), { ml, abv }, Date.now());
-          engine.saveState(home(), state);
-          const after = snapshot(home());
+          const state = engine.recordShot(engine.loadState(snap.dir), engine.loadConfig(home()), { ml, abv }, Date.now());
+          engine.saveState(snap.dir, state);
+          const after = snapshot(home(), sessionId);
           return { text: `poured: BAC ${Number(after.bac.toFixed(2))}‰ | stage: ${after.stage.id}` };
         }
 
@@ -159,15 +162,15 @@ export default definePluginEntry({
           }
           const drink = engine.resolveDrink(snap.config, name);
           if (!drink) return { text: `unknown drink: ${name}. On tap: ${drinks.map((d) => d.name).join(', ') || '(nothing)'}` };
-          const state = engine.recordShot(engine.loadState(home()), snap.config, { ml: drink.ml, abv: drink.abv, drink }, Date.now());
-          engine.saveState(home(), state);
-          const after = snapshot(home());
+          const state = engine.recordShot(engine.loadState(snap.dir), snap.config, { ml: drink.ml, abv: drink.abv, drink }, Date.now());
+          engine.saveState(snap.dir, state);
+          const after = snapshot(home(), sessionId);
           const advisory = engine.pastSweetSpotAdvisory(after.config, after.bac);
           return { text: [`poured: ${drink.name} (${drink.ml} ml at ${drink.abv}%) → BAC ${Number(after.bac.toFixed(2))}‰ | stage: ${after.stage.id}`, advisory].filter(Boolean).join('\n') };
         }
 
         if (sub === 'sober') {
-          engine.saveState(home(), engine.soberState(engine.loadState(home()), Date.now()));
+          engine.saveState(snap.dir, engine.soberState(engine.loadState(snap.dir), Date.now()));
           return { text: 'sober. clean slate.' };
         }
 
@@ -181,7 +184,7 @@ export default definePluginEntry({
         }
 
         if (sub === 'preset') {
-          const report = engine.runPreset(tokens[1], home());
+          const report = engine.runPreset(tokens[1], home(), Date.now(), sessionId);
           return { text: report.text };
         }
 

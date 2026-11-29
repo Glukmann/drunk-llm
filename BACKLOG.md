@@ -50,13 +50,15 @@ starting BAC (property-tested); evidence lines from the published experiment per
 `drink.mjs preset [task]` + `/drink:preset` (Kimi) + `/drink preset` (OpenClaw); rides the B2
 `sweet_spots` config, `null` disables. 7 new tests (136 total, green).
 
-## B11 — Drinking log & stats
+## B11 — Drinking log & stats (TRIMMED 2026-11-29 — prune only)
 
-**Why:** tolerance and hangxiety already track history; make it visible and fun.
-**Scope:** append-only log of pours (already in state.shots); `/drink:stats` — drinks today /
-this week, current tolerance multiplier, peak BAC, a tongue-in-cheek "liver report".
-**Acceptance:** stats match state.json contents; prune rule from Known minors applied so the
+**Owner call:** in-session stats are useless (`status` covers the now); the cross-session
+vitrine for tolerance/hangxiety isn't worth a feature. Stats command dropped.
+**Remaining scope (Known minor):** prune `state.shots[]` beyond the tolerance window so the
 log stays bounded.
+**Also landed here:** `per_session` config option (default off) — per-session state files
+under `~/.drunk-llm/sessions/`, session routing in both adapters' hooks, `--session` flag /
+`DRUNK_LLM_SESSION` env in the CLI, session-carrying self-serve lines in the block.
 
 ## B12 — Persona packs & localization
 

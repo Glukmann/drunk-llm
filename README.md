@@ -21,7 +21,7 @@ node build/build.mjs
 /reload
 ```
 
-State lives in `~/.drunk-llm/` — one shared "organism" across all projects (`DRUNK_LLM_HOME` overrides). A fresh session is always a clean slate.
+State lives in `~/.drunk-llm/` — one shared "organism" across all projects and sessions (`DRUNK_LLM_HOME` overrides). Set `per_session: true` in the config to give every agent session its own state instead: hooks route by the session id they receive, the block's self-serve command carries a `--session "<id>"` flag so the agent pours into its own glass, and the plain CLI (`--session <id>` or `DRUNK_LLM_SESSION`) can reach any session's state. Session state files live in `~/.drunk-llm/sessions/`; the config stays shared.
 
 ## Install (OpenClaw)
 

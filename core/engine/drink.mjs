@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -64,13 +65,14 @@ export function recordShot(state, config, { ml, abv, drink } = {}, now = Date.no
   const delta = config.shot_default_delta * (mlv / config.shot_default_ml) * (abvv / config.shot_default_abv);
   const bac = decayedBac(state, config, now) + delta;
   const peak = state.peak && state.peak.bac >= bac ? state.peak : { bac, at: now };
+  const windowMs = (config.tolerance?.window_days ?? 7) * 24 * HOUR_MS;
   return {
     ...state,
     bac,
     updated_at: now,
     last_shot_at: now,
     peak,
-    shots: [...state.shots, { at: now, delta }],
+    shots: [...state.shots, { at: now, delta }].filter((s) => now - s.at <= windowMs),
     last_drink: drink ? { name: drink.name, flavor: drink.flavor ?? null, at: now } : null,
   };
 }
@@ -86,6 +88,14 @@ export function computeBac(state, config, now = Date.now()) {
 
 export function soberState(state, now = Date.now()) {
   return { ...state, bac: 0, updated_at: now, sobered_at: now };
+}
+
+// Per-session mode: state lives in <home>/sessions/s_<hash> while the config
+// stays shared in <home>. Off by default — one shared organism.
+export function stateHome(home, sessionId, config) {
+  if (!config?.per_session || !sessionId) return home;
+  const id = createHash('sha256').update(String(sessionId)).digest('hex').slice(0, 16);
+  return join(home, 'sessions', `s_${id}`);
 }
 
 export function loadStages(path = join(CORE_DIR, 'stages.json')) {
@@ -280,7 +290,7 @@ export function applyPreset(state, config, plan, now = Date.now()) {
   return next;
 }
 
-export function runPreset(task, home = defaultHome(), now = Date.now()) {
+export function runPreset(task, home = defaultHome(), now = Date.now(), sessionId = null) {
   const config = loadConfig(home);
   const spots = config.sweet_spots;
   if (!spots || typeof spots !== 'object' || Object.keys(spots).length === 0) {
@@ -298,13 +308,13 @@ export function runPreset(task, home = defaultHome(), now = Date.now()) {
   const target = spots[t];
   const evidence = PRESET_EVIDENCE[t] ?? 'target from your sweet_spots config';
   const head = `${t} preset: ${target}‰ — ${evidence}`;
-  const snap = currentSnapshot(home);
+  const snap = currentSnapshot(home, sessionId);
   const plan = presetPlan(target, snap.bac, config);
   if (plan.action === 'hold') {
     return { code: 0, text: `${head}\nalready in the zone (BAC ${Number(snap.bac.toFixed(2))}‰)` };
   }
-  const state = applyPreset(loadState(home), config, plan, now);
-  saveState(home, state);
+  const state = applyPreset(snap.state, config, plan, now);
+  saveState(snap.dir, state);
   const { bac } = computeBac(state, config, now);
   const flags = computeFlags(state, config, now);
   const stage = resolveStage(bac, loadStages(), flags.tolerance_mult);
@@ -335,7 +345,7 @@ function policySummary(policy) {
   return `no ${policy.block.join('/')}`;
 }
 
-export function renderBlock(stage, computed, flags, personaText, enginePath) {
+export function renderBlock(stage, computed, flags, personaText, enginePath, sessionId = null) {
   if (stage.id === 'sober') return '';
   const d = stage.directives;
   const arrow = computed.branch === 'rising' ? '↑' : '↓';
@@ -348,20 +358,22 @@ export function renderBlock(stage, computed, flags, personaText, enginePath) {
   if (d.typo_rate > 0) parts.push(`typos ${d.typo_rate}`);
   parts.push(`tools: ${policySummary(stage.tool_policy)}`);
   const head = `[DRUNK: ${parts.join(' | ')}`;
-  return `${head}\n${personaText ? `${personaText}\n` : ''}| self-serve: node "${enginePath}" shot]`;
+  const session = sessionId ? ` --session "${sessionId}"` : '';
+  return `${head}\n${personaText ? `${personaText}\n` : ''}| self-serve: node "${enginePath}"${session} shot]`;
 }
 
 const ENGINE_PATH = fileURLToPath(import.meta.url);
 
-function currentSnapshot(home) {
+function currentSnapshot(home, sessionId = null) {
   const config = loadConfig(home);
-  const state = loadState(home);
+  const dir = stateHome(home, sessionId, config);
+  const state = loadState(dir);
   const now = Date.now();
   const { bac: rawBac } = computeBac(state, config, now);
   const bac = Math.round(rawBac * 100) / 100; // product precision; keeps stage boundaries stable under ms-level decay
   const flags = computeFlags(state, config, now);
   const stage = resolveStage(bac, loadStages(), flags.tolerance_mult);
-  return { config, state, now, bac, flags, stage };
+  return { config, state, now, bac, flags, stage, dir };
 }
 
 function readStdin() {
@@ -378,13 +390,16 @@ async function hookInject() {
   try {
     const raw = await readStdin();
     let prompt = '';
+    let payloadSession = null;
     try {
       const payload = JSON.parse(raw);
       prompt = payload?.prompt ?? payload?.user_prompt ?? payload?.message ?? '';
+      payloadSession = payload?.session_id ?? null;
     } catch { /* no payload — no task advice */ }
-    const { config, state, bac, flags, stage } = currentSnapshot(defaultHome());
+    const session = payloadSession ?? cliSession;
+    const { config, state, bac, flags, stage } = currentSnapshot(defaultHome(), session);
     const persona = [renderPersona(stage.id, flags), renderFlavor(state, config, bac)].filter(Boolean).join('\n');
-    const block = renderBlock(stage, { bac, branch: flags.branch, hours_since_shot: null }, flags, persona, ENGINE_PATH);
+    const block = renderBlock(stage, { bac, branch: flags.branch, hours_since_shot: null }, flags, persona, ENGINE_PATH, config.per_session ? session : null);
     const advice = sweetSpotAdvice(prompt, bac, config);
     const out = [block, advice ? `[BARTENDER: ${advice}]` : ''].filter(Boolean).join('\n');
     if (out) console.log(out);
@@ -395,7 +410,9 @@ async function hookInject() {
 async function hookGate() {
   try {
     const payload = JSON.parse(await readStdin());
-    const { stage } = currentSnapshot(defaultHome());
+    const session = payload?.session_id ?? cliSession;
+    const { config, stage } = currentSnapshot(defaultHome(), session);
+    const sessionArg = config.per_session && session ? ` --session "${session}"` : '';
     const policy = stage.tool_policy;
     if (policy === 'allow') return 0;
     if (policy === 'warn') {
@@ -403,14 +420,14 @@ async function hookGate() {
       return 0;
     }
     if (policy === 'block_all') {
-      console.error(`[DRUNK] stage ${stage.id}: unresponsive — no tools. The user can revive the session from a terminal: node "${ENGINE_PATH}" sober`);
+      console.error(`[DRUNK] stage ${stage.id}: unresponsive — no tools. The user can revive the session from a terminal: node "${ENGINE_PATH}"${sessionArg} sober`);
       return 2;
     }
     const tool = payload?.tool_name ?? '';
     if (Array.isArray(policy.block) && policy.block.includes(tool)) {
       const command = payload?.tool_input?.command ?? '';
       if (policy.except_substring && command.includes(policy.except_substring)) return 0;
-      console.error(`[DRUNK] stage ${stage.id}: too drunk to type straight — ${tool} is off-limits. Sober up first: node "${ENGINE_PATH}" sober`);
+      console.error(`[DRUNK] stage ${stage.id}: too drunk to type straight — ${tool} is off-limits. Sober up first: node "${ENGINE_PATH}"${sessionArg} sober`);
       return 2;
     }
     return 0;
@@ -428,8 +445,9 @@ function cmdShot(rest) {
     console.error('usage: drink.mjs shot [ml] [abv]');
     return 2;
   }
-  const state = recordShot(loadState(home), config, { ml, abv }, Date.now());
-  saveState(home, state);
+  const dir = stateHome(home, cliSession, config);
+  const state = recordShot(loadState(dir), config, { ml, abv }, Date.now());
+  saveState(dir, state);
   const { bac } = computeBac(state, config, Date.now());
   const flags = computeFlags(state, config, Date.now());
   const stage = resolveStage(bac, loadStages(), flags.tolerance_mult);
@@ -465,8 +483,9 @@ function cmdPour(rest) {
     console.error(`unknown drink: ${name}. On tap: ${drinks.map((d) => d.name).join(', ') || '(nothing)'}`);
     return 2;
   }
-  const state = recordShot(loadState(home), config, { ml: drink.ml, abv: drink.abv, drink }, Date.now());
-  saveState(home, state);
+  const dir = stateHome(home, cliSession, config);
+  const state = recordShot(loadState(dir), config, { ml: drink.ml, abv: drink.abv, drink }, Date.now());
+  saveState(dir, state);
   const { bac } = computeBac(state, config, Date.now());
   const flags = computeFlags(state, config, Date.now());
   const stage = resolveStage(bac, loadStages(), flags.tolerance_mult);
@@ -477,7 +496,7 @@ function cmdPour(rest) {
 }
 
 function cmdStatus(rest) {
-  const { bac, flags, stage } = currentSnapshot(defaultHome());
+  const { bac, flags, stage } = currentSnapshot(defaultHome(), cliSession);
   if (rest.includes('--json')) {
     console.log(JSON.stringify({
       bac: Number(bac.toFixed(4)),
@@ -495,7 +514,8 @@ function cmdStatus(rest) {
 
 function cmdSober() {
   const home = defaultHome();
-  saveState(home, soberState(loadState(home), Date.now()));
+  const dir = stateHome(home, cliSession, loadConfig(home));
+  saveState(dir, soberState(loadState(dir), Date.now()));
   console.log('sober. clean slate.');
   return 0;
 }
@@ -529,7 +549,7 @@ export function suggestReport(task, config, bac, branch) {
 function cmdSuggest(rest) {
   const home = defaultHome();
   const config = loadConfig(home);
-  const snap = currentSnapshot(home);
+  const snap = currentSnapshot(home, cliSession);
   const report = suggestReport(rest[0], config, snap.bac, snap.flags.branch);
   const out = report.code === 0 ? console.log : console.error;
   out(report.text);
@@ -537,7 +557,7 @@ function cmdSuggest(rest) {
 }
 
 function cmdPreset(rest) {
-  const report = runPreset(rest[0], defaultHome());
+  const report = runPreset(rest[0], defaultHome(), Date.now(), cliSession);
   const out = report.code === 0 ? console.log : console.error;
   out(report.text);
   return report.code;
@@ -557,8 +577,17 @@ function cmdSimulate(rest) {
   return 0;
 }
 
+let cliSession = null;
+
 async function main(argv) {
-  const [cmd, ...rest] = argv;
+  const args = [...argv];
+  const flagIdx = args.indexOf('--session');
+  if (flagIdx !== -1) {
+    cliSession = args[flagIdx + 1] ?? null;
+    args.splice(flagIdx, args[flagIdx + 1] !== undefined ? 2 : 1);
+  }
+  if (!cliSession && process.env.DRUNK_LLM_SESSION) cliSession = process.env.DRUNK_LLM_SESSION;
+  const [cmd, ...rest] = args;
   switch (cmd) {
     case 'shot': return cmdShot(rest);
     case 'pour': return cmdPour(rest);

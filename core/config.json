@@ -1,0 +1,10 @@
+{
+  "shot_default_ml": 40,
+  "shot_default_abv": 40,
+  "shot_default_delta": 0.3,
+  "metabolism_per_hour": 0.12,
+  "absorption_window_min": 45,
+  "tolerance": { "enabled": true, "step": 0.05, "cap": 2.0, "window_days": 7 },
+  "hangxiety": { "peak_min": 1.0, "after_hours": 8, "bac_below": 0.2 },
+  "council_virtual_bac": 0.8
+}

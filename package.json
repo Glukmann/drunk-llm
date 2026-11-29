@@ -1,0 +1,11 @@
+{
+  "name": "drunk-llm",
+  "version": "0.1.0",
+  "description": "Intoxication-stage behavior modifier for LLM agents: state engine, personas, agent-CLI adapters, sampling proxy",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build/build.mjs"
+  },
+  "license": "MIT"
+}

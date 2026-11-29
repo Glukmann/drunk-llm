@@ -1,0 +1,84 @@
+{
+  "stages": [
+    {
+      "id": "sober",
+      "name": "Sober",
+      "bac_min": 0.0,
+      "bac_max": 0.1,
+      "directives": { "verbosity": "medium", "hedging_ban": false, "typo_rate": 0, "format_compliance": 1.0, "confidence": 0.5, "risk_appetite": 0.3, "self_praise": 0 },
+      "tool_policy": "allow",
+      "sampling_hint": { "temperature": 1.0, "top_p": 1.0, "min_p": 0.0 },
+      "persona": null
+    },
+    {
+      "id": "subclinical",
+      "name": "Subclinical",
+      "bac_min": 0.1,
+      "bac_max": 0.5,
+      "directives": { "verbosity": "medium", "hedging_ban": false, "typo_rate": 0, "format_compliance": 1.0, "confidence": 0.6, "risk_appetite": 0.4, "self_praise": 0.2 },
+      "tool_policy": "allow",
+      "sampling_hint": { "temperature": 0.75, "top_p": 0.95, "min_p": 0.02 },
+      "persona": "subclinical.md"
+    },
+    {
+      "id": "euphoria",
+      "name": "Euphoria",
+      "bac_min": 0.3,
+      "bac_max": 1.2,
+      "directives": { "verbosity": "high", "hedging_ban": true, "typo_rate": 0, "format_compliance": 0.95, "confidence": 0.9, "risk_appetite": 0.8, "self_praise": 0.9 },
+      "tool_policy": "allow",
+      "sampling_hint": { "temperature": 0.9, "top_p": 0.95, "min_p": 0.03 },
+      "persona": "euphoria.md"
+    },
+    {
+      "id": "excitement",
+      "name": "Excitement",
+      "bac_min": 0.9,
+      "bac_max": 2.5,
+      "directives": { "verbosity": "high", "hedging_ban": true, "typo_rate": 0.05, "format_compliance": 0.8, "confidence": 0.95, "risk_appetite": 0.9, "self_praise": 0.9 },
+      "tool_policy": "allow",
+      "sampling_hint": { "temperature": 1.05, "top_p": 0.97, "min_p": 0.03 },
+      "persona": "excitement.md"
+    },
+    {
+      "id": "confusion",
+      "name": "Confusion",
+      "bac_min": 1.8,
+      "bac_max": 3.0,
+      "directives": { "verbosity": "medium", "hedging_ban": true, "typo_rate": 0.2, "format_compliance": 0.5, "confidence": 0.9, "risk_appetite": 0.7, "self_praise": 0.7 },
+      "tool_policy": "warn",
+      "sampling_hint": { "temperature": 1.2, "top_p": 0.98, "min_p": 0.02 },
+      "persona": "confusion.md"
+    },
+    {
+      "id": "stupor",
+      "name": "Stupor",
+      "bac_min": 2.5,
+      "bac_max": 4.0,
+      "directives": { "verbosity": "low", "hedging_ban": true, "typo_rate": 0.5, "format_compliance": 0.2, "confidence": 0.8, "risk_appetite": 0.5, "self_praise": 0.5 },
+      "tool_policy": { "block": ["Bash", "Edit", "Write"], "except_substring": "drink.mjs" },
+      "sampling_hint": { "temperature": 1.5, "top_p": 1.0, "min_p": 0.01 },
+      "persona": "stupor.md"
+    },
+    {
+      "id": "coma",
+      "name": "Coma",
+      "bac_min": 3.5,
+      "bac_max": 5.0,
+      "directives": { "verbosity": "low", "hedging_ban": false, "typo_rate": 0.7, "format_compliance": 0.1, "confidence": 0.3, "risk_appetite": 0.1, "self_praise": 0.1 },
+      "tool_policy": "block_all",
+      "sampling_hint": { "temperature": 1.8, "top_p": 1.0, "min_p": 0.0 },
+      "persona": "coma.md"
+    },
+    {
+      "id": "overdose",
+      "name": "Overdose",
+      "bac_min": 5.0,
+      "bac_max": 999,
+      "directives": { "verbosity": "low", "hedging_ban": false, "typo_rate": 0.9, "format_compliance": 0.0, "confidence": 0.0, "risk_appetite": 0.0, "self_praise": 0.0 },
+      "tool_policy": "block_all",
+      "sampling_hint": { "temperature": 2.0, "top_p": 1.0, "min_p": 0.0 },
+      "persona": "overdose.md"
+    }
+  ]
+}

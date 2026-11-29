@@ -290,6 +290,31 @@ export function applyPreset(state, config, plan, now = Date.now()) {
   return next;
 }
 
+export function councilBrief(idea, config, snap) {
+  const phases = Array.isArray(config.council_phases) && config.council_phases.length
+    ? config.council_phases
+    : [{ bac: 0, name: 'sober council', lens: 'risk analysis — feasibility, what breaks, what it costs' }];
+  const steps = phases.map((p, i) => {
+    const bac = Number(p.bac);
+    const name = p.name ?? `council ${i + 1} (${bac}‰)`;
+    return `${i + 1}. **${name}** — run \`node "${ENGINE_PATH}" simulate ${bac}\`; the printed block is your state for this hearing — adopt it fully, in its voice. Deliberate through this lens: ${p.lens ?? 'general judgment'}. Keep this phase's reasoning verbatim for the report.`;
+  });
+  return [
+    `[DRUNK COUNCIL] The Greek custom, upgraded by measurement: the idea below must survive ${phases.length} hearings — each in a different state — before it is believed. The simulations touch nothing: the drink log and the session's real state stay exactly as they are.`,
+    '',
+    `The idea: ${idea}`,
+    `Current state: stage ${snap.stage.id} at ${Number(snap.bac.toFixed(2))}‰ (context only — every hearing below is simulated).`,
+    '',
+    'Hearings:',
+    ...steps,
+    '',
+    `Verdict — synthesize, do not average. Close with a table: | thesis | ${phases.map((p, i) => p.name ?? `council ${i + 1}`).join(' | ')} | verdict | — one row per key thesis; verdict ∈ stands / falls / stands with amendments.`,
+    '- Where every council agrees — settled; say it once and move on.',
+    '- Where they disagree — name the disagreement and what evidence would resolve it; the disagreement IS the finding.',
+    '- An idea worth keeping stands every council. Amendments go where the councils converge on them.',
+  ].join('\n');
+}
+
 export function runPreset(task, home = defaultHome(), now = Date.now(), sessionId = null) {
   const config = loadConfig(home);
   const spots = config.sweet_spots;
@@ -635,6 +660,17 @@ function cmdPreset(rest) {
   return report.code;
 }
 
+function cmdCouncil(rest) {
+  const idea = rest.join(' ').trim();
+  if (!idea) {
+    console.error('usage: drink.mjs council <idea>');
+    return 2;
+  }
+  const snap = currentSnapshot(defaultHome(), cliSession);
+  console.log(councilBrief(idea, snap.config, snap));
+  return 0;
+}
+
 function countFragments(dir) {
   let count = 0;
   try {
@@ -704,6 +740,7 @@ async function main(argv) {
     case 'sober': return cmdSober();
     case 'suggest': return cmdSuggest(rest);
     case 'preset': return cmdPreset(rest);
+    case 'council': return cmdCouncil(rest);
     case 'pack': return cmdPack();
     case 'simulate': return cmdSimulate(rest);
     case 'hook':
@@ -714,7 +751,7 @@ async function main(argv) {
       console.error('usage: drink.mjs hook inject|gate|gate-codex|session [intro-file]');
       return 2;
     default:
-      console.error('usage: drink.mjs shot [ml] [abv] | pour [name] | status [--json] | sober | suggest [task] | preset [task] | pack | simulate <bac> | hook inject|gate|session');
+      console.error('usage: drink.mjs shot [ml] [abv] | pour [name] | status [--json] | sober | suggest [task] | preset [task] | council <idea> | pack | simulate <bac> | hook inject|gate|session');
       return 2;
   }
 }

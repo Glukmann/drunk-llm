@@ -60,20 +60,6 @@ function lastUserText(messages) {
   return '';
 }
 
-function councilBrief(idea, snap) {
-  return [
-    `[DRUNK COUNCIL] The user invoked the double council (Persian custom, via Herodotus): the idea below must be deliberated twice — in the current state and in the opposite one — and must stand both hearings.`,
-    '',
-    `The idea: ${idea}`,
-    '',
-    `Current state: stage ${snap.stage.id} at ${Number(snap.bac.toFixed(2))}‰ (follow the active [DRUNK:] block, if any).`,
-    '',
-    'Procedure:',
-    '1. Pass 1 — deliberate the idea in the current state: thesis, strongest argument for, strongest against, in this state\'s voice.',
-    `2. Pass 2 — run \`node "${ENGINE_PATH}" simulate ${snap.stage.id === 'sober' ? '0.8' : '0'}\` with the bash tool; the printed block is the temporary opposite state. Deliberate the same idea again, fully in that voice. The simulation writes nothing to the drink log.`,
-    '3. Verdict — close with a table: | thesis | sober council | drunk council | verdict |, one row per key thesis; verdict ∈ stands / falls / stands with amendments. An idea worth keeping stands both councils.',
-  ].join('\n');
-}
 
 export default Plugin.define({
   id: 'drunk-llm',
@@ -193,7 +179,7 @@ export default Plugin.define({
       if (sub === 'council') {
         const idea = tokens.slice(1).join(' ').trim();
         if (!idea) return 'The user invoked the council without an idea. Tell them: /drink council <idea>.';
-        return councilBrief(idea, snap);
+        return engine.councilBrief(idea, snap.config, snap);
       }
 
       const menu = [

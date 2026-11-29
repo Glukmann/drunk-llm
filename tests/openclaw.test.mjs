@@ -179,7 +179,7 @@ test('/drink with no args serves the bar menu; unknown orders get a hint', async
   assert.match(unknown.text, /unknown order/);
 });
 
-test('/drink council enqueues the brief and continues the agent', async () => {
+test('/drink council enqueues the three-phase brief and continues the agent', async () => {
   const home = tmpHome();
   pour(home, 0.6);
   const { commands, injections } = registered({ home });
@@ -190,16 +190,22 @@ test('/drink council enqueues the brief and continues the agent', async () => {
   assert.equal(injections.length, 1);
   assert.equal(injections[0].sessionKey, 'agent:main:tui');
   assert.match(injections[0].text, /rewrite the parser in rust/);
-  assert.match(injections[0].text, /simulate 0/);
-  assert.match(injections[0].text, /stands both councils/);
+  assert.match(injections[0].text, /sober council/);
+  assert.match(injections[0].text, /euphoria council/);
+  assert.match(injections[0].text, /excitement council/);
+  assert.match(injections[0].text, /simulate 1\.5/);
+  assert.match(injections[0].text, /stands every council/);
 });
 
-test('/drink council sobers the second pass when the session is drunk-free', async () => {
+test('/drink council holds the same three hearings from any session state', async () => {
   const home = tmpHome();
   const { commands, injections } = registered({ home });
   const result = await commands.get('drink').handler({ args: 'council ship it friday', sessionKey: 's' });
   assert.deepEqual(result, { continueAgent: true });
-  assert.match(injections[0].text, /simulate 0\.8/);
+  for (const phase of [/sober council/, /euphoria council/, /excitement council/]) {
+    assert.match(injections[0].text, phase);
+  }
+  assert.match(injections[0].text, /stage sober at 0‰/, 'a sober session is fine — every hearing is simulated');
 });
 
 test('/drink council degrades gracefully without an idea or a session', async () => {

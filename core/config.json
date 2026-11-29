@@ -17,7 +17,11 @@
     "whiskey": { "ml": 45, "abv": 43, "flavor": "bold" },
     "cocktail": { "ml": 200, "abv": [8, 20], "flavor": "wildcard" }
   },
-  "council_virtual_bac": 0.8,
+  "council_phases": [
+    { "bac": 0, "name": "sober council", "lens": "risk analysis — feasibility, what breaks, what it costs, what everyone is afraid to say" },
+    { "bac": 0.6, "name": "euphoria council", "lens": "ideation at the measured creative peak — broaden, generate, find the strongest version of the idea" },
+    { "bac": 1.5, "name": "excitement council", "lens": "boldness stress-test — confidence outruns accuracy here; push the idea to its boldest form and see if it still stands" }
+  ],
   "proxy_enabled": false,
   "proxy_port": 8377,
   "proxy_inject_keys": ["temperature", "top_p", "min_p"]

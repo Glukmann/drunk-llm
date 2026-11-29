@@ -99,9 +99,15 @@ The experiment measured the optimum; the bartender productizes it. `config.json`
 
 Personas are plain markdown, so voices are cheap. Bundled packs: **default** (English), **ru** (полный русский перевод), **jazz-bar** (the smooth set), **pirate-tavern** (rum-soaked). Switch with `persona_pack` in the config; drop your own packs into `~/.drunk-llm/personas/<pack>/` — every fragment falls back to the default pack, so a pack can redefine a single stage. `drink.mjs pack` lists what's installed; `core/personas/README.md` is the contribution guide.
 
-## The double council
+## The Greek council
 
-The Persian custom, via Herodotus: nothing is decided unless it survives both a drunk and a sober hearing. `/drink:council <idea>` deliberates your idea in the current state, then again in the opposite one (tipsy ↔ sober, simulated without touching the drink log), and closes with a verdict table — `stands` / `falls` / `stands with amendments`. An idea worth keeping stands twice.
+The Persian custom, via Herodotus — upgraded with our own measurement. `/drink:council <idea>` holds **three hearings**, each in a simulated state (the drink log stays untouched, works from any session):
+
+1. **Sober council (0‰)** — risk analysis: feasibility, what breaks, what everyone is afraid to say.
+2. **Euphoria council (0.6‰)** — ideation at the measured creative peak (+40% fluency in [EXPERIMENT.md](EXPERIMENT.md)): broaden, find the strongest version.
+3. **Excitement council (1.5‰)** — boldness stress-test: confidence outruns accuracy here; push the idea to its boldest form and see if it still stands.
+
+The report keeps each phase's reasoning verbatim and closes with a synthesis table — `stands` / `falls` / `stands with amendments` per thesis. Where the councils disagree, the disagreement *is* the finding. An idea worth keeping stands every council. The hearings are configurable via `council_phases` in the config.
 
 ## Config
 

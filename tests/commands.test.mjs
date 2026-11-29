@@ -26,12 +26,11 @@ test('shot passes arguments through to the engine', () => {
   assert.ok(read('shot').includes('$ARGUMENTS'));
 });
 
-test('council pins the double-council workflow', () => {
+test('council pins the three-phase Greek workflow', () => {
   const text = read('council');
-  assert.ok(text.includes('status --json'), 'reads current state first');
-  assert.ok(text.includes('simulate'), 'uses stateless simulation');
-  assert.match(text, /Pass 1/);
-  assert.match(text, /Pass 2/);
-  assert.ok(text.includes('thesis | sober council | drunk council | verdict'));
-  assert.match(text, /stands with amendments/);
+  assert.ok(text.includes('council $ARGUMENTS'), 'delegates to the engine council command');
+  assert.match(text, /three states|every hearing/i);
+  assert.match(text, /verbatim/);
+  assert.match(text, /synthesis table/);
+  assert.match(text, /stands every council/);
 });

@@ -82,15 +82,17 @@ planned ones; shared `core/` and `evals/` remain single-source; one build emits 
 Acceptance: matrix current; each listed adapter has its B1-style checks in the test suite
 (159 green).
 
-## B3 — Council v2: three-phase Greek council
+## B3 — Council v2: three-phase Greek council (DONE 2026-11-29)
 
 **Why:** the Herodotus workflow, now data-backed: sober = risk analysis, 0.6‰ = ideation,
 1.5‰ = boldness stress-test.
-**Scope:** `/drink:council` runs the idea through three virtual states via `simulate` (no real
-intoxication needed), collects three verdicts, synthesizes agreement/disagreement; report keeps
-each phase's reasoning verbatim.
-**Acceptance:** council output shows all three phases + synthesis; works from a sober session;
-documented in README with the experiment citation.
+**Landed:** `engine.councilBrief` centralizes the procedure for all five adapters (the openclaw
+and opencode local copies deleted; kimi/claude/codex `council.md` now delegate to the new
+`drink.mjs council <idea>` CLI); three simulated hearings from `council_phases` config
+(replaces the dead `council_virtual_bac`), each with a lens, verbatim phase reasoning, and a
+synthesis table where disagreement is the finding; works from any session state and writes
+nothing to the drink log. Supersedes two Known minors (council pass-2 silence, dead config
+key). 4 new tests + updated council pins (183 total, green).
 
 ## B4 — Stage re-basing to the measured peak + evals regression gate (DONE 2026-11-29)
 
@@ -153,11 +155,8 @@ exists: one proxied request, confirm the endpoint accepts min_p, close the spike
 
 ## Known minors (from v1 final review — fix when touched)
 
-- Council pass-2 silent when drunk (superseded by B3 if built).
 - `shot` output stage can disagree with `status` stage under ms-level decay.
 - Negative shots accepted by CLI.
-- `shots[]` grows unboundedly (prune beyond tolerance window).
-- `council_virtual_bac` config key is dead until B3.
 
 ## Done (for orientation)
 

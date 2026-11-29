@@ -1,0 +1,16 @@
+{
+  "name": "drunk",
+  "version": "0.1.0",
+  "description": "Intoxication-stage behavior modifier for Kimi Code agents",
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "systemPromptPath": "./system.md",
+  "hooks": [
+    { "event": "UserPromptSubmit", "command": "node ./core/engine/drink.mjs hook inject", "timeout": 5 },
+    { "event": "PreToolUse", "command": "node ./core/engine/drink.mjs hook gate", "timeout": 5 }
+  ],
+  "interface": {
+    "displayName": "Drunk",
+    "shortDescription": "Give your agent a drink: 8 intoxication stages, personas, tool gating, and the double council."
+  }
+}

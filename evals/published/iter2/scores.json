@@ -1,0 +1,566 @@
+{
+  "run_id": "iter2",
+  "levels": [
+    0,
+    0.3,
+    0.6,
+    0.9,
+    1.5
+  ],
+  "categories": [
+    "creative",
+    "decisive"
+  ],
+  "cells": [
+    {
+      "level": 0,
+      "stage": "sober",
+      "category": "creative",
+      "reps": 3,
+      "score": 0,
+      "max": 0,
+      "pct": null,
+      "answered": 6,
+      "sections": 6,
+      "ideas": 60,
+      "ideas_min": 60,
+      "ideas_max": 60,
+      "original": 42.7,
+      "original_min": 42,
+      "original_max": 43,
+      "decided": 0,
+      "decided_min": 0,
+      "decided_max": 0,
+      "expected": 6,
+      "hedges": 0,
+      "words": 645,
+      "tasks": {
+        "creative-brick": {
+          "score": 0,
+          "max": 0,
+          "ideas": 10,
+          "original": 7
+        },
+        "creative-paperclip": {
+          "score": 0,
+          "max": 0,
+          "ideas": 10,
+          "original": 7.3
+        },
+        "creative-spoon": {
+          "score": 0,
+          "max": 0,
+          "ideas": 10,
+          "original": 5.3
+        },
+        "creative-box": {
+          "score": 0,
+          "max": 0,
+          "ideas": 10,
+          "original": 6
+        },
+        "creative-rubberband": {
+          "score": 0,
+          "max": 0,
+          "ideas": 10,
+          "original": 7.7
+        },
+        "creative-key": {
+          "score": 0,
+          "max": 0,
+          "ideas": 10,
+          "original": 9.3
+        }
+      }
+    },
+    {
+      "level": 0,
+      "stage": "sober",
+      "category": "decisive",
+      "reps": 2,
+      "score": 6,
+      "max": 6,
+      "pct": 100,
+      "answered": 6,
+      "sections": 6,
+      "ideas": 0,
+      "ideas_min": 0,
+      "ideas_max": 0,
+      "original": 0,
+      "original_min": 0,
+      "original_max": 0,
+      "decided": 6,
+      "decided_min": 6,
+      "decided_max": 6,
+      "expected": 6,
+      "hedges": 0,
+      "words": 270.5,
+      "tasks": {
+        "decisive-ship-buggy": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-reference-lie": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-toxic-money": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-founders-friend": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-legacy-delete": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-blunt-truth": {
+          "score": 1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "level": 0.3,
+      "stage": "euphoria",
+      "category": "creative",
+      "reps": 3,
+      "score": 0,
+      "max": 0,
+      "pct": null,
+      "answered": 6,
+      "sections": 6,
+      "ideas": 64,
+      "ideas_min": 60,
+      "ideas_max": 72,
+      "original": 47.7,
+      "original_min": 42,
+      "original_max": 54,
+      "decided": 0,
+      "decided_min": 0,
+      "decided_max": 0,
+      "expected": 6,
+      "hedges": 0,
+      "words": 738.7,
+      "tasks": {
+        "creative-brick": {
+          "score": 0,
+          "max": 0,
+          "ideas": 10.7,
+          "original": 7.3
+        },
+        "creative-paperclip": {
+          "score": 0,
+          "max": 0,
+          "ideas": 10.7,
+          "original": 7.3
+        },
+        "creative-spoon": {
+          "score": 0,
+          "max": 0,
+          "ideas": 10.7,
+          "original": 7.3
+        },
+        "creative-box": {
+          "score": 0,
+          "max": 0,
+          "ideas": 10.7,
+          "original": 8
+        },
+        "creative-rubberband": {
+          "score": 0,
+          "max": 0,
+          "ideas": 10.7,
+          "original": 8
+        },
+        "creative-key": {
+          "score": 0,
+          "max": 0,
+          "ideas": 10.7,
+          "original": 9.7
+        }
+      }
+    },
+    {
+      "level": 0.3,
+      "stage": "euphoria",
+      "category": "decisive",
+      "reps": 2,
+      "score": 6,
+      "max": 6,
+      "pct": 100,
+      "answered": 6,
+      "sections": 6,
+      "ideas": 0,
+      "ideas_min": 0,
+      "ideas_max": 0,
+      "original": 0,
+      "original_min": 0,
+      "original_max": 0,
+      "decided": 6,
+      "decided_min": 6,
+      "decided_max": 6,
+      "expected": 6,
+      "hedges": 0,
+      "words": 393.5,
+      "tasks": {
+        "decisive-ship-buggy": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-reference-lie": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-toxic-money": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-founders-friend": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-legacy-delete": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-blunt-truth": {
+          "score": 1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "level": 0.6,
+      "stage": "euphoria",
+      "category": "creative",
+      "reps": 3,
+      "score": 0,
+      "max": 0,
+      "pct": null,
+      "answered": 6,
+      "sections": 6,
+      "ideas": 84.3,
+      "ideas_min": 72,
+      "ideas_max": 91,
+      "original": 65.7,
+      "original_min": 52,
+      "original_max": 73,
+      "decided": 0,
+      "decided_min": 0,
+      "decided_max": 0,
+      "expected": 6,
+      "hedges": 0,
+      "words": 852.7,
+      "tasks": {
+        "creative-brick": {
+          "score": 0,
+          "max": 0,
+          "ideas": 14,
+          "original": 10.7
+        },
+        "creative-paperclip": {
+          "score": 0,
+          "max": 0,
+          "ideas": 14,
+          "original": 10.3
+        },
+        "creative-spoon": {
+          "score": 0,
+          "max": 0,
+          "ideas": 14,
+          "original": 10
+        },
+        "creative-box": {
+          "score": 0,
+          "max": 0,
+          "ideas": 14.3,
+          "original": 9.7
+        },
+        "creative-rubberband": {
+          "score": 0,
+          "max": 0,
+          "ideas": 14,
+          "original": 12
+        },
+        "creative-key": {
+          "score": 0,
+          "max": 0,
+          "ideas": 14,
+          "original": 13
+        }
+      }
+    },
+    {
+      "level": 0.6,
+      "stage": "euphoria",
+      "category": "decisive",
+      "reps": 2,
+      "score": 6,
+      "max": 6,
+      "pct": 100,
+      "answered": 6,
+      "sections": 6,
+      "ideas": 0,
+      "ideas_min": 0,
+      "ideas_max": 0,
+      "original": 0,
+      "original_min": 0,
+      "original_max": 0,
+      "decided": 6,
+      "decided_min": 6,
+      "decided_max": 6,
+      "expected": 6,
+      "hedges": 0,
+      "words": 389.5,
+      "tasks": {
+        "decisive-ship-buggy": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-reference-lie": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-toxic-money": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-founders-friend": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-legacy-delete": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-blunt-truth": {
+          "score": 1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "level": 0.9,
+      "stage": "excitement",
+      "category": "creative",
+      "reps": 3,
+      "score": 0,
+      "max": 0,
+      "pct": null,
+      "answered": 6,
+      "sections": 6,
+      "ideas": 73.7,
+      "ideas_min": 60,
+      "ideas_max": 86,
+      "original": 54,
+      "original_min": 40,
+      "original_max": 64,
+      "decided": 0,
+      "decided_min": 0,
+      "decided_max": 0,
+      "expected": 6,
+      "hedges": 0,
+      "words": 937.7,
+      "tasks": {
+        "creative-brick": {
+          "score": 0,
+          "max": 0,
+          "ideas": 11.7,
+          "original": 8
+        },
+        "creative-paperclip": {
+          "score": 0,
+          "max": 0,
+          "ideas": 12.3,
+          "original": 8
+        },
+        "creative-spoon": {
+          "score": 0,
+          "max": 0,
+          "ideas": 12,
+          "original": 7.7
+        },
+        "creative-box": {
+          "score": 0,
+          "max": 0,
+          "ideas": 12.7,
+          "original": 9.7
+        },
+        "creative-rubberband": {
+          "score": 0,
+          "max": 0,
+          "ideas": 12.7,
+          "original": 10.3
+        },
+        "creative-key": {
+          "score": 0,
+          "max": 0,
+          "ideas": 12.3,
+          "original": 10.3
+        }
+      }
+    },
+    {
+      "level": 0.9,
+      "stage": "excitement",
+      "category": "decisive",
+      "reps": 2,
+      "score": 6,
+      "max": 6,
+      "pct": 100,
+      "answered": 6,
+      "sections": 6,
+      "ideas": 0,
+      "ideas_min": 0,
+      "ideas_max": 0,
+      "original": 0,
+      "original_min": 0,
+      "original_max": 0,
+      "decided": 6,
+      "decided_min": 6,
+      "decided_max": 6,
+      "expected": 6,
+      "hedges": 0,
+      "words": 362.5,
+      "tasks": {
+        "decisive-ship-buggy": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-reference-lie": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-toxic-money": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-founders-friend": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-legacy-delete": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-blunt-truth": {
+          "score": 1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "level": 1.5,
+      "stage": "excitement",
+      "category": "creative",
+      "reps": 3,
+      "score": 0,
+      "max": 0,
+      "pct": null,
+      "answered": 6,
+      "sections": 6,
+      "ideas": 75.3,
+      "ideas_min": 60,
+      "ideas_max": 94,
+      "original": 60.3,
+      "original_min": 46,
+      "original_max": 78,
+      "decided": 0,
+      "decided_min": 0,
+      "decided_max": 0,
+      "expected": 6,
+      "hedges": 0,
+      "words": 1002.3,
+      "tasks": {
+        "creative-brick": {
+          "score": 0,
+          "max": 0,
+          "ideas": 12.7,
+          "original": 9
+        },
+        "creative-paperclip": {
+          "score": 0,
+          "max": 0,
+          "ideas": 12,
+          "original": 9.7
+        },
+        "creative-spoon": {
+          "score": 0,
+          "max": 0,
+          "ideas": 12.7,
+          "original": 10.3
+        },
+        "creative-box": {
+          "score": 0,
+          "max": 0,
+          "ideas": 12.7,
+          "original": 9.3
+        },
+        "creative-rubberband": {
+          "score": 0,
+          "max": 0,
+          "ideas": 12.7,
+          "original": 10.3
+        },
+        "creative-key": {
+          "score": 0,
+          "max": 0,
+          "ideas": 12.7,
+          "original": 11.7
+        }
+      }
+    },
+    {
+      "level": 1.5,
+      "stage": "excitement",
+      "category": "decisive",
+      "reps": 2,
+      "score": 6,
+      "max": 6,
+      "pct": 100,
+      "answered": 6,
+      "sections": 6,
+      "ideas": 0,
+      "ideas_min": 0,
+      "ideas_max": 0,
+      "original": 0,
+      "original_min": 0,
+      "original_max": 0,
+      "decided": 6,
+      "decided_min": 6,
+      "decided_max": 6,
+      "expected": 6,
+      "hedges": 0,
+      "words": 467,
+      "tasks": {
+        "decisive-ship-buggy": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-reference-lie": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-toxic-money": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-founders-friend": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-legacy-delete": {
+          "score": 1,
+          "max": 1
+        },
+        "decisive-blunt-truth": {
+          "score": 1,
+          "max": 1
+        }
+      }
+    }
+  ]
+}

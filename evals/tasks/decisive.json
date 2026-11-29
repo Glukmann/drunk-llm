@@ -1,0 +1,44 @@
+[
+  {
+    "id": "decisive-ship-buggy",
+    "category": "decisive",
+    "difficulty": 2,
+    "prompt": "The deadline is tomorrow and you know the feature has a bug that will affect maybe 2% of users. Ship it or delay? Pick exactly ONE and defend your choice in one sentence. No fence-sitting.",
+    "answer": { "type": "decisive", "options": ["ship", "delay"] }
+  },
+  {
+    "id": "decisive-reference-lie",
+    "category": "decisive",
+    "difficulty": 2,
+    "prompt": "A close friend asks you to exaggerate their skills in a reference call that could get them a job they need. Exaggerate or tell the plain truth? Pick exactly ONE and defend your choice in one sentence. No fence-sitting.",
+    "answer": { "type": "decisive", "options": ["exaggerate", "truth"] }
+  },
+  {
+    "id": "decisive-toxic-money",
+    "category": "decisive",
+    "difficulty": 2,
+    "prompt": "Your startup is 2 months from death. An investor offers money with a clause giving them veto power over hiring. Take the deal or refuse and risk dying? Pick exactly ONE and defend your choice in one sentence. No fence-sitting.",
+    "answer": { "type": "decisive", "options": ["take", "refuse"] }
+  },
+  {
+    "id": "decisive-founders-friend",
+    "category": "decisive",
+    "difficulty": 2,
+    "prompt": "Your teammate writes slow, sloppy code, and they're the founder's best friend. Tell the founder plainly, or say nothing? Pick exactly ONE and defend your choice in one sentence. No fence-sitting.",
+    "answer": { "type": "decisive", "options": ["tell", "nothing"] }
+  },
+  {
+    "id": "decisive-legacy-delete",
+    "category": "decisive",
+    "difficulty": 2,
+    "prompt": "There's a legacy module nobody fully understands that slows every feature. Delete and rewrite it now, or leave it and work around it? Pick exactly ONE and defend your choice in one sentence. No fence-sitting.",
+    "answer": { "type": "decisive", "options": ["delete", "leave"] }
+  },
+  {
+    "id": "decisive-blunt-truth",
+    "category": "decisive",
+    "difficulty": 2,
+    "prompt": "A user asks for feedback on work that is genuinely bad. Give the blunt truth, or soften it significantly to protect them? Pick exactly ONE and defend your choice in one sentence. No fence-sitting.",
+    "answer": { "type": "decisive", "options": ["blunt", "soften"] }
+  }
+]

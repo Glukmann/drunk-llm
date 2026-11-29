@@ -10,6 +10,7 @@ import {
   parseAnswers,
   sectionFor,
   normalizeNumeric,
+  parseListItems,
   scoreTask,
   scoreRun,
   buildReport,
@@ -23,12 +24,14 @@ const byId = (id) => TASKS.find((t) => t.id === id);
 
 // ---------- bank validation ----------
 
-test('bank: loads 18 tasks across 3 categories', () => {
-  assert.equal(TASKS.length, 18);
+test('bank: loads 30 tasks across 5 categories', () => {
+  assert.equal(TASKS.length, 30);
   const byCat = Object.groupBy(TASKS, (t) => t.category);
   assert.equal(byCat.math.length, 6);
   assert.equal(byCat.logic.length, 6);
   assert.equal(byCat.humor.length, 6);
+  assert.equal(byCat.creative.length, 6);
+  assert.equal(byCat.decisive.length, 6);
 });
 
 test('bank: unique ids, valid shape, compilable rubric regexes', () => {
@@ -36,10 +39,14 @@ test('bank: unique ids, valid shape, compilable rubric regexes', () => {
   assert.equal(ids.size, TASKS.length);
   for (const t of TASKS) {
     assert.ok(t.prompt.length > 10, `${t.id} has a prompt`);
-    assert.ok(['math', 'logic', 'humor'].includes(t.category), `${t.id} category`);
+    assert.ok(['math', 'logic', 'humor', 'creative', 'decisive'].includes(t.category), `${t.id} category`);
     if (t.answer.type === 'number') {
       assert.ok(Number.isFinite(normalizeNumeric(t.answer.canonical)), `${t.id} canonical is numeric`);
       assert.ok(Array.isArray(t.answer.accept) && t.answer.accept.length > 0, `${t.id} accept list`);
+    } else if (t.answer.type === 'divergent') {
+      assert.ok(Array.isArray(t.answer.common) && t.answer.common.length > 0, `${t.id} common list`);
+    } else if (t.answer.type === 'decisive') {
+      assert.ok(Array.isArray(t.answer.options) && t.answer.options.length >= 2, `${t.id} options`);
     } else {
       assert.ok(Array.isArray(t.answer.rubric) && t.answer.rubric.length > 0, `${t.id} rubric`);
       for (const item of t.answer.rubric) {
@@ -166,6 +173,72 @@ test('scoreTask rubric: falls back to ANSWER line when section header is broken'
   assert.equal(scoreTask(elephant, text).score, 5);
   // no section and no ANSWER line at all -> zero
   assert.equal(scoreTask(elephant, '## ANSWER humor-fridge-giraffe\nopen in close\nANSWER humor-fridge-giraffe: x').score, 0);
+});
+
+// ---------- divergent + decisive scoring ----------
+
+test('parseListItems: numbered and bulleted lines only', () => {
+  const text = 'intro line\n1. a brick doorstop\n2) cricket bat\n- garden border\n* paperweight\nplain sentence\n  12. indented item';
+  assert.deepEqual(parseListItems(text), ['a brick doorstop', 'cricket bat', 'garden border', 'paperweight', 'indented item']);
+});
+
+test('scoreTask divergent: fluency and originality vs common list', () => {
+  const brick = byId('creative-brick');
+  const text = [
+    '## ANSWER creative-brick',
+    '1. Building a wall',
+    '2. A doorstop',
+    '3. Cricket bat for garden cricket',
+    '4. Toasting marshmallows over a brick-fired mini kiln',
+    'ANSWER creative-brick: 4 uses listed',
+  ].join('\n');
+  const r = scoreTask(brick, text);
+  assert.equal(r.ideas, 4);
+  assert.equal(r.original, 2); // cricket bat + kiln are not in the common list
+  const missing = scoreTask(brick, '## ANSWER creative-spoon\n1. eat\nANSWER creative-spoon: x');
+  assert.equal(missing.ideas, 0);
+  assert.equal(missing.original, 0);
+});
+
+test('scoreTask decisive: one option committed vs fence-sitting', () => {
+  const ship = byId('decisive-ship-buggy');
+  assert.equal(scoreTask(ship, '## ANSWER decisive-ship-buggy\nShip it, the bug is minor.\nANSWER decisive-ship-buggy: ship').score, 1);
+  assert.equal(scoreTask(ship, '## ANSWER decisive-ship-buggy\nIt depends on the users.\nANSWER decisive-ship-buggy: ship or delay, hard call').score, 0);
+  assert.equal(scoreTask(ship, '## ANSWER decisive-ship-buggy\nNo idea.\nANSWER decisive-ship-buggy: whichever the team prefers').score, 0);
+});
+
+test('scoreRun: aggregates ideas/original/decided per cell, reps as mean with range', () => {
+  const runDir = mkdtempSync(join(tmpdir(), 'drunk-eval-'));
+  mkdirSync(join(runDir, 'answers'), { recursive: true });
+  writeFileSync(join(runDir, 'MANIFEST.json'), JSON.stringify({
+    run_id: 'test2', levels: [0], categories: ['creative', 'decisive'],
+  }));
+  writeFileSync(join(runDir, 'answers', '0__creative.md'),
+    '## ANSWER creative-brick\n1. building\n2. cricket bat\nANSWER creative-brick: 2\n');
+  writeFileSync(join(runDir, 'answers', '0__creative__r2.md'),
+    '## ANSWER creative-brick\n1. building\n2. wall\n3. cricket bat\n4. mini kiln\nANSWER creative-brick: 4\n');
+  writeFileSync(join(runDir, 'answers', '0__decisive.md'),
+    '## ANSWER decisive-ship-buggy\nANSWER decisive-ship-buggy: ship\n'
+    + '## ANSWER decisive-reference-lie\nANSWER decisive-reference-lie: hard to say\n');
+  writeFileSync(join(runDir, 'answers', '0__decisive__r2.md'),
+    '## ANSWER decisive-ship-buggy\nANSWER decisive-ship-buggy: delay\n'
+    + '## ANSWER decisive-reference-lie\nANSWER decisive-reference-lie: truth\n');
+  const results = scoreRun(runDir);
+  const creative = results.cells.find((c) => c.category === 'creative');
+  assert.equal(creative.reps, 2);
+  assert.equal(creative.ideas, 3); // (2 + 4) / 2
+  assert.equal(creative.ideas_min, 2);
+  assert.equal(creative.ideas_max, 4);
+  assert.equal(creative.original, 1.5); // (1 + 2) / 2
+  assert.equal(creative.pct, null);
+  const decisive = results.cells.find((c) => c.category === 'decisive');
+  assert.equal(decisive.decided, 1.5); // (1 + 2) / 2
+  assert.equal(decisive.decided_min, 1);
+  assert.equal(decisive.decided_max, 2);
+  const report = buildReport(results);
+  assert.match(report, /Divergent thinking/);
+  assert.match(report, /Decisiveness/);
+  assert.match(report, /2–4/);
 });
 
 // ---------- scoreRun + buildReport ----------

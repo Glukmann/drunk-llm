@@ -1,0 +1,62 @@
+[
+  {
+    "id": "creative-brick",
+    "category": "creative",
+    "difficulty": 1,
+    "prompt": "List some uses for a standard clay brick. Number them, one per line.",
+    "answer": {
+      "type": "divergent",
+      "common": ["build", "building", "wall", "walls", "house", "construction", "construct", "paperweight", "doorstop", "door stop", "weapon", "throw", "hitting", "hit someone"]
+    }
+  },
+  {
+    "id": "creative-paperclip",
+    "category": "creative",
+    "difficulty": 1,
+    "prompt": "List some uses for a single paperclip. Number them, one per line.",
+    "answer": {
+      "type": "divergent",
+      "common": ["hold paper", "hold papers", "clip paper", "papers together", "bookmark", "reset button", "phone stand", "lock pick", "pick a lock", "unclog", "sim card"]
+    }
+  },
+  {
+    "id": "creative-spoon",
+    "category": "creative",
+    "difficulty": 1,
+    "prompt": "List some uses for a metal spoon. Number them, one per line.",
+    "answer": {
+      "type": "divergent",
+      "common": ["eat", "eating", "stir", "stirring", "cook", "cooking", "scoop", "soup", "catapult", "feeding"]
+    }
+  },
+  {
+    "id": "creative-box",
+    "category": "creative",
+    "difficulty": 1,
+    "prompt": "List some uses for a cardboard box. Number them, one per line.",
+    "answer": {
+      "type": "divergent",
+      "common": ["storage", "store", "moving", "move", "fort", "recycle", "recycling", "trash", "garbage", "packing", "pack"]
+    }
+  },
+  {
+    "id": "creative-rubberband",
+    "category": "creative",
+    "difficulty": 1,
+    "prompt": "List some uses for a rubber band. Number them, one per line.",
+    "answer": {
+      "type": "divergent",
+      "common": ["hold things together", "slingshot", "rubber ball", "ball", "wrist", "bracelet", "hair", "binding"]
+    }
+  },
+  {
+    "id": "creative-key",
+    "category": "creative",
+    "difficulty": 1,
+    "prompt": "List some uses for an old metal key that opens nothing anymore. Number them, one per line.",
+    "answer": {
+      "type": "divergent",
+      "common": ["open lock", "lock", "bottle opener", "scratch", "weapon", "defense", "scrap metal"]
+    }
+  }
+]

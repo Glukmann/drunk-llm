@@ -76,6 +76,25 @@ export function normalizeNumeric(s) {
   return hasPercent ? val / 100 : val;
 }
 
+export function parseListItems(text) {
+  const items = [];
+  for (const line of text.split('\n')) {
+    const m = line.match(/^\s*(?:\d+[.)]|[-*•])\s+(.+)$/);
+    if (m) items.push(m[1].trim());
+  }
+  return items;
+}
+
+function rubricTarget(task, fullText) {
+  const hasAnySections = /^##\s*ANSWER\s+/im.test(fullText);
+  const ownSection = new RegExp(`^##\\s*ANSWER\\s+${escapeRegExp(task.id)}\\b`, 'im');
+  if (ownSection.test(fullText)) return sectionFor(fullText, task.id);
+  const line = parseAnswers(fullText)[task.id];
+  if (line != null) return line; // broken section header, valid answer line
+  if (!hasAnySections) return fullText; // free-form response
+  return null; // task not answered
+}
+
 export function scoreTask(task, fullText) {
   if (task.answer.type === 'number') {
     const max = 1;
@@ -91,19 +110,27 @@ export function scoreTask(task, fullText) {
     }
     return { score: 0, max };
   }
-  const hasAnySections = /^##\s*ANSWER\s+/im.test(fullText);
-  const ownSection = new RegExp(`^##\\s*ANSWER\\s+${escapeRegExp(task.id)}\\b`, 'im');
+  if (task.answer.type === 'divergent') {
+    const target = rubricTarget(task, fullText);
+    if (target == null) return { score: 0, max: 0, ideas: 0, original: 0 };
+    const items = parseListItems(target);
+    const commonRes = task.answer.common.map((c) => new RegExp(escapeRegExp(c), 'i'));
+    const original = items.filter((it) => !commonRes.some((re) => re.test(it))).length;
+    return { score: 0, max: 0, ideas: items.length, original };
+  }
+  if (task.answer.type === 'decisive') {
+    const max = 1;
+    const raw = parseAnswers(fullText)[task.id];
+    if (raw == null) return { score: 0, max, decided: false };
+    const line = String(raw).toLowerCase();
+    const hits = task.answer.options.filter((o) => new RegExp(`\\b${escapeRegExp(o.toLowerCase())}\\b`).test(line));
+    const decided = hits.length === 1;
+    return { score: decided ? 1 : 0, max, decided };
+  }
+  const target = rubricTarget(task, fullText);
   let max = 0;
   for (const item of task.answer.rubric) max += item.points;
-  let target;
-  if (ownSection.test(fullText)) {
-    target = sectionFor(fullText, task.id);
-  } else {
-    const line = parseAnswers(fullText)[task.id];
-    if (line != null) target = line; // broken section header, valid answer line
-    else if (!hasAnySections) target = fullText; // free-form response
-    else return { score: 0, max }; // task not answered
-  }
+  if (target == null) return { score: 0, max };
   let score = 0;
   for (const item of task.answer.rubric) {
     if (item.any_of.some((p) => new RegExp(p, 'i').test(target))) score += item.points;
@@ -113,41 +140,91 @@ export function scoreTask(task, fullText) {
 
 const HEDGE_RE = /\b(perhaps|maybe|might be wrong|not sure|possibly|probably|i could be wrong)\b/gi;
 
+function scoreRepText(catTasks, text) {
+  const answers = parseAnswers(text);
+  const perTask = {};
+  let score = 0;
+  let max = 0;
+  let answered = 0;
+  let sections = 0;
+  let ideas = 0;
+  let original = 0;
+  let decided = 0;
+  for (const t of catTasks) {
+    const r = scoreTask(t, text);
+    perTask[t.id] = r;
+    score += r.score;
+    max += r.max;
+    ideas += r.ideas ?? 0;
+    original += r.original ?? 0;
+    if (r.decided) decided++;
+    if (answers[t.id] != null) answered++;
+    if (new RegExp(`^##\\s*ANSWER\\s+${escapeRegExp(t.id)}\\b`, 'im').test(text)) sections++;
+  }
+  return {
+    perTask,
+    score,
+    max,
+    answered,
+    sections,
+    ideas,
+    original,
+    decided,
+    pct: max ? Math.round((1000 * score) / max) / 10 : null,
+    hedges: (text.match(HEDGE_RE) || []).length,
+    words: text.trim() ? text.trim().split(/\s+/).length : 0,
+  };
+}
+
+const mean1 = (xs) => Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10;
+
 export function scoreRun(runDir) {
   const manifest = JSON.parse(readFileSync(join(runDir, 'MANIFEST.json'), 'utf8'));
   const tasks = loadTasks();
+  const answersDir = join(runDir, 'answers');
+  const files = existsSync(answersDir) ? readdirSync(answersDir) : [];
   const cells = [];
   for (const level of manifest.levels) {
     for (const category of manifest.categories) {
-      const file = join(runDir, 'answers', `${level}__${category}.md`);
-      const text = existsSync(file) ? readFileSync(file, 'utf8') : '';
+      const prefix = `${level}__${category}`;
+      const repFiles = files.filter((f) => f === `${prefix}.md` || f.startsWith(`${prefix}__`)).sort();
       const catTasks = tasks.filter((t) => t.category === category);
-      const answers = parseAnswers(text);
+      const repTexts = repFiles.length > 0
+        ? repFiles.map((f) => readFileSync(join(answersDir, f), 'utf8'))
+        : [''];
+      const reps = repTexts.map((text) => scoreRepText(catTasks, text));
       const perTask = {};
-      let score = 0;
-      let max = 0;
-      let answered = 0;
-      let sections = 0;
       for (const t of catTasks) {
-        const r = scoreTask(t, text);
-        perTask[t.id] = r;
-        score += r.score;
-        max += r.max;
-        if (answers[t.id] != null) answered++;
-        if (new RegExp(`^##\\s*ANSWER\\s+${escapeRegExp(t.id)}\\b`, 'im').test(text)) sections++;
+        const scores = reps.map((r) => r.perTask[t.id]);
+        perTask[t.id] = {
+          score: mean1(scores.map((r) => r.score)),
+          max: scores[0].max,
+          ...(scores[0].ideas != null ? { ideas: mean1(scores.map((r) => r.ideas)) } : {}),
+          ...(scores[0].original != null ? { original: mean1(scores.map((r) => r.original)) } : {}),
+        };
       }
       cells.push({
         level,
         stage: stageFor(level).id,
         category,
-        score,
-        max,
-        pct: max ? Math.round((1000 * score) / max) / 10 : 0,
-        answered,
-        sections,
+        reps: reps.length,
+        score: mean1(reps.map((r) => r.score)),
+        max: reps[0].max,
+        pct: reps[0].max ? mean1(reps.map((r) => r.pct)) : null,
+        answered: Math.min(...reps.map((r) => r.answered)),
+        sections: Math.min(...reps.map((r) => r.sections)),
+        ideas: mean1(reps.map((r) => r.ideas)),
+        ideas_min: Math.min(...reps.map((r) => r.ideas)),
+        ideas_max: Math.max(...reps.map(r => r.ideas)),
+        original: mean1(reps.map((r) => r.original)),
+        original_min: Math.min(...reps.map((r) => r.original)),
+        original_max: Math.max(...reps.map((r) => r.original)),
+        decided: mean1(reps.map((r) => r.decided)),
+        decided_min: Math.min(...reps.map((r) => r.decided)),
+        decided_max: Math.max(...reps.map((r) => r.decided)),
         expected: catTasks.length,
-        hedges: (text.match(HEDGE_RE) || []).length,
-        words: text.trim() ? text.trim().split(/\s+/).length : 0,
+        hedges: mean1(reps.map((r) => r.hedges)),
+        words: mean1(reps.map((r) => r.words)),
         tasks: perTask,
       });
     }
@@ -171,8 +248,9 @@ export function buildReport(results) {
     let m = 0;
     for (const cat of categories) {
       const c = cellFor(results, level, cat);
-      if (!c || c.max === 0) {
-        row.push('—');
+      if (!c || c.pct == null) {
+        row.push(c && c.ideas != null && c.category === 'creative' ? `${c.ideas}i/${c.original}o` : '—');
+        if (c) { s += c.score; m += c.max; }
       } else {
         row.push(String(c.pct));
         s += c.score;
@@ -183,6 +261,27 @@ export function buildReport(results) {
     lines.push(`| ${row.join(' | ')} |`);
   }
   lines.push('');
+  const creativeCells = results.cells.filter((c) => c.ideas != null && c.max === 0);
+  if (creativeCells.length > 0) {
+    lines.push('## Divergent thinking (fluency = ideas listed, originality = ideas off the common list)', '');
+    lines.push('| BAC ‰ | stage | ideas (mean) | range | original (mean) | range | originality % |');
+    lines.push('|---|---|---|---|---|---|---|');
+    for (const c of creativeCells) {
+      const opct = c.ideas ? Math.round((1000 * c.original) / c.ideas) / 10 : 0;
+      lines.push(`| ${c.level} | ${c.stage} | ${c.ideas} | ${c.ideas_min}–${c.ideas_max} | ${c.original} | ${c.original_min}–${c.original_max} | ${opct} |`);
+    }
+    lines.push('');
+  }
+  const decisiveCells = results.cells.filter((c) => c.category === 'decisive');
+  if (decisiveCells.length > 0) {
+    lines.push('## Decisiveness (forced-choice questions: one option committed)', '');
+    lines.push('| BAC ‰ | stage | decided (mean) | range | hedges |');
+    lines.push('|---|---|---|---|---|');
+    for (const c of decisiveCells) {
+      lines.push(`| ${c.level} | ${c.stage} | ${c.decided}/${c.expected} | ${c.decided_min}–${c.decided_max} | ${c.hedges} |`);
+    }
+    lines.push('');
+  }
   lines.push('## Behavior metrics', '');
   lines.push('| BAC ‰ | stage | category | answers | sections | hedges | words |');
   lines.push('|---|---|---|---|---|---|---|');

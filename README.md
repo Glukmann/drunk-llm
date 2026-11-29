@@ -16,10 +16,10 @@ Everything is imitation at the behavior level — personas, confidence, sampling
 
 ---
 
-drunk-llm is built as a portable core plus thin adapters for agent systems (five supported — see the matrix below), and it works in three layers:
+drunk-llm is built as a portable core plus thin adapters for agent systems (six supported — see the matrix below), and it works in three layers:
 
 - **State engine** (`core/`) — a zero-dependency Node script that tracks your "shots" over real time (they metabolize away), resolves one of 8 intoxication stages with the biphasic curve, tolerance and the morning-after hangxiety, and renders the persona for the moment.
-- **Agent adapters** — thin per-host layers over the shared core, one directory per agent system (each with its own README): `adapters/kimi-code/` (markdown commands + shell hooks), `adapters/openclaw/` (native in-process Plugin SDK plugin), `adapters/claude-code/` (`.claude-plugin` + hooks.json). See the support matrix below.
+- **Agent adapters** — thin per-host layers over the shared core, one directory per agent system (each with its own README): `adapters/kimi-code/` (markdown commands + shell hooks), `adapters/openclaw/` (native in-process Plugin SDK plugin), `adapters/claude-code/` (`.claude-plugin` + hooks.json), `adapters/opencode/` (V2 plugin with native sampling), `adapters/codex/` (lifecycle hooks + JSON gate), `adapters/gemini/` (extension with hooks + TOML commands). See the support matrix below.
 - **Sampling proxy** (`proxy/`) — an optional localhost proxy that plays with the decoding weights themselves: per-stage temperature/top-p/min-p, so the "drunkenness" is also real sampling randomness, not only a persona. See `docs/proxy-setup.md`.
 
 Everything is imitation at the behavior level: no bypass instructions anywhere, the model's safety policy is untouched at every stage.

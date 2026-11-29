@@ -87,10 +87,9 @@ test('the hook payloads Claude Code sends are the ones the engine parses', () =>
 test('root README carries a current support matrix', () => {
   const text = readFileSync(join(ROOT, 'README.md'), 'utf8');
   assert.match(text, /## Support matrix/);
-  for (const row of ['Kimi Code', 'OpenClaw', 'Claude Code', 'OpenCode', 'Codex CLI']) {
+  for (const row of ['Kimi Code', 'OpenClaw', 'Claude Code', 'OpenCode', 'Codex CLI', 'Gemini CLI']) {
     assert.match(text, new RegExp(`\\| ${row} \\|.*✅ supported`), row);
   }
-  assert.match(text, /Gemini CLI.*planned/);
   assert.ok(existsSync(join(ROOT, 'adapters', 'openclaw', 'README.md')), 'openclaw adapter README');
   assert.ok(existsSync(join(ROOT, 'adapters', 'kimi-code', 'README.md')), 'kimi adapter README');
 });
@@ -99,7 +98,7 @@ test('the matrix is honest about live-testing coverage', () => {
   const text = readFileSync(join(ROOT, 'README.md'), 'utf8');
   assert.match(text, /\| Live-tested \|/, 'the live-tested column exists');
   assert.match(text, /Kimi Code \|.*✅ real session/, 'only Kimi Code is live-tested');
-  for (const row of ['OpenClaw', 'Claude Code', 'OpenCode', 'Codex CLI']) {
+  for (const row of ['OpenClaw', 'Claude Code', 'OpenCode', 'Codex CLI', 'Gemini CLI']) {
     assert.match(text, new RegExp(`\\| ${row} \\|.*⏳`), `${row} is marked as not live-tested`);
   }
   assert.match(text, /does \*\*not\*\* mean the adapter has been run inside every real host/i);

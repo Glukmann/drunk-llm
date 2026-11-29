@@ -128,9 +128,17 @@ Order by owner interest; each starts with an extension-point spike like B1:
   Bundle installs profile-wide into `~/.codex/` (hooks + engine copy + optional prompts).
   Known upstream gap documented: PreToolUse does not fire for apply_patch (openai/codex#17794),
   so the gate covers Bash only
-- Gemini CLI — extensions (gemini-extension.json: commands/MCP/context) + settings hooks;
-  bonus: the adapter nearly covers Qwen Code (a Gemini CLI fork) for free
-- Cursor (cursor-agent CLI + hooks beta) / Antigravity — research first
+- ~~Gemini CLI~~ — DONE 2026-11-29 (v0.2.0): native extension (`gemini-extension.json` +
+  `hooks/hooks.json` + `commands/drink/*.toml` + `GEMINI.md` context); engine grew
+  `hook inject-gemini` (BeforeAgent → `hookSpecificOutput.additionalContext`, JSON-only
+  stdout per the "silence is mandatory" rule) and `hook gate-gemini` (BeforeTool →
+  `{"decision":"deny"}` on exit 0, Gemini→canonical tool-name mapping with Gemini names
+  kept in messages); `/drink:*` commands via the `commands/drink/` namespace; install
+  `gemini extensions install dist/gemini`. Qwen Code (a fork) should take the bundle
+  unchanged — untested
+- Cursor (cursor-agent CLI + hooks beta) / Antigravity — research first. Antigravity
+  replaced Gemini CLI for unpaid/Google One tiers (June 2026) and kept a hooks system
+  (`hooks.json` in its changelog) — the gemini adapter is the likely starting point
 - OpenHands / Aider / Goose — poor fit (no per-prompt injection point), keep as research
 **Acceptance per adapter:** same as B1 (injection visible, gate works, shared core untouched).
 

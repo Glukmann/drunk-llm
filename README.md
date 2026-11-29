@@ -35,7 +35,7 @@ Everything is imitation at the behavior level: no bypass instructions anywhere, 
 | Claude Code | [`adapters/claude-code/`](adapters/claude-code/README.md) | `claude --plugin-dir dist/claude-code` | ✅ supported | ⏳ mock-host tests only |
 | OpenCode | [`adapters/opencode/`](adapters/opencode/README.md) | `"plugins": ["<repo>/dist/opencode"]` in `opencode.jsonc` | ✅ supported (+ native sampling) | ⏳ mock-host tests only |
 | Codex CLI | [`adapters/codex/`](adapters/codex/README.md) | copy `dist/codex` into `~/.codex/` | ✅ supported | ⏳ payload-level tests only |
-| Gemini CLI | — | — | planned | — |
+| Gemini CLI | [`adapters/gemini/`](adapters/gemini/README.md) | `gemini extensions install dist/gemini` | ✅ supported | ⏳ payload-level tests only |
 | OpenHands / Aider | — | — | research | — |
 
 **What "supported" means here:** the adapter passes the shared acceptance suite — state injection, tool gating, and commands exercised against the host's *documented* API (mocked plugin context or real hook payloads), plus a bundle-load check. It does **not** mean the adapter has been run inside every real host yet — only Kimi Code has been live-tested so far. Hosts evolve and documented APIs drift.

@@ -106,7 +106,7 @@ test('the matrix is honest about live-testing coverage', () => {
   assert.match(text, /Field reports — success counts double/, 'the community call asks for success reports too');
   assert.match(text, /yours to change at install/, 'install-time modification is invited');
   assert.ok(existsSync(join(ROOT, '.github', 'ISSUE_TEMPLATE', 'live-report.md')), 'live report issue template ships');
-  for (const adapter of ['kimi-code', 'openclaw', 'claude-code', 'opencode', 'codex']) {
+  for (const adapter of ['kimi-code', 'openclaw', 'claude-code', 'opencode', 'codex', 'gemini']) {
     const readme = readFileSync(join(ROOT, 'adapters', adapter, 'README.md'), 'utf8');
     assert.match(readme, /\*\*Testing status:\*\*/, `${adapter} README carries a testing status line`);
   }

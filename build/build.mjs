@@ -102,6 +102,38 @@ function buildOpencode() {
   return bundle;
 }
 
+function buildGemini() {
+  const bundle = join(OUT, 'gemini');
+  mkdirSync(bundle, { recursive: true });
+  cpSync(join(ROOT, 'adapters', 'gemini'), bundle, { recursive: true });
+  copyCore(bundle);
+
+  const manifest = JSON.parse(readFileSync(join(bundle, 'gemini-extension.json'), 'utf8'));
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+  check(manifest.name === 'drunk-llm', 'gemini-extension.json: name must be drunk-llm (matches the install dir)');
+  check(manifest.version === pkg.version, 'gemini-extension.json: version must match package.json');
+  check(manifest.contextFileName === 'GEMINI.md', 'gemini-extension.json: contextFileName must be GEMINI.md');
+  const hooksFile = JSON.parse(readFileSync(join(bundle, 'hooks', 'hooks.json'), 'utf8'));
+  check(typeof hooksFile.description === 'string' && hooksFile.description.length > 0, 'gemini hooks.json: description required at root');
+  const events = hooksFile.hooks ?? {};
+  check(Array.isArray(events.BeforeAgent) && events.BeforeAgent.length > 0, 'gemini hooks.json: missing BeforeAgent');
+  check(Array.isArray(events.BeforeTool) && events.BeforeTool.length > 0, 'gemini hooks.json: missing BeforeTool');
+  const serialized = JSON.stringify(events);
+  for (const needle of ['hook inject-gemini', 'hook gate-gemini', '${extensionPath}/core/engine/drink.mjs', 'run_shell_command|write_file|replace']) {
+    check(serialized.includes(needle), `gemini hooks.json: missing ${needle}`);
+  }
+  check(existsSync(join(bundle, 'GEMINI.md')), 'gemini: GEMINI.md');
+  const commandsDir = join(bundle, 'commands', 'drink');
+  const tomls = readdirSync(commandsDir).filter((f) => f.endsWith('.toml'));
+  check(tomls.length === 7, `gemini: expected 7 drink commands, found ${tomls.length}`);
+  for (const f of tomls) {
+    const text = readFileSync(join(commandsDir, f), 'utf8');
+    check(text.includes('description ='), `gemini commands/drink/${f}: no description`);
+    check(text.includes('.gemini/extensions/drunk-llm/core/engine/drink.mjs'), `gemini commands/drink/${f}: no engine path`);
+  }
+  return bundle;
+}
+
 function buildCodex() {
   const bundle = join(OUT, 'codex');
   mkdirSync(bundle, { recursive: true });
@@ -133,6 +165,7 @@ const openclaw = buildOpenclaw();
 const claude = buildClaudeCode();
 const opencode = buildOpencode();
 const codex = buildCodex();
+const gemini = buildGemini();
 
 if (missing.length) {
   console.error(`build: broken bundle, missing:\n - ${missing.join('\n - ')}`);
@@ -143,3 +176,4 @@ console.log(`OpenClaw:    openclaw plugins install --link ${openclaw} --force &&
 console.log(`Claude Code: claude --plugin-dir ${claude}`);
 console.log(`OpenCode:    add to opencode.json(c): { "plugins": ["${opencode}"] }`);
 console.log(`Codex CLI:   cp -R ${codex}/hooks/drunk-llm ~/.codex/hooks/ && cp ${codex}/hooks.json ~/.codex/hooks.json`);
+console.log(`Gemini CLI:  gemini extensions install ${gemini}`);

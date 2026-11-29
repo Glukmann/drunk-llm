@@ -1,0 +1,31 @@
+{
+  "description": "drunk-llm: state injection on every user prompt, tool gating at heavy stages",
+  "hooks": {
+    "BeforeAgent": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "drunk-inject",
+            "type": "command",
+            "command": "node \"${extensionPath}/core/engine/drink.mjs\" hook inject-gemini",
+            "timeout": 10000
+          }
+        ]
+      }
+    ],
+    "BeforeTool": [
+      {
+        "matcher": "run_shell_command|write_file|replace",
+        "hooks": [
+          {
+            "name": "drunk-gate",
+            "type": "command",
+            "command": "node \"${extensionPath}/core/engine/drink.mjs\" hook gate-gemini",
+            "timeout": 10000
+          }
+        ]
+      }
+    ]
+  }
+}

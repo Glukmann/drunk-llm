@@ -8,7 +8,7 @@ const ENGINE_DIR = dirname(fileURLToPath(import.meta.url));
 const CORE_DIR = join(ENGINE_DIR, '..');
 const HOUR_MS = 3_600_000;
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 export const REPO_URL = 'https://github.com/Glukmann/drunk-llm';
 const USAGE = 'usage: drink.mjs shot [ml] [abv] | pour [name] | status [--json] | sober | suggest [task] | preset [task] | council <idea> | pack | simulate <bac> | hook inject|gate|session';
 
@@ -441,25 +441,42 @@ function readStdin() {
   });
 }
 
+async function injectionText(raw) {
+  let prompt = '';
+  let payloadSession = null;
+  try {
+    const payload = JSON.parse(raw);
+    prompt = payload?.prompt ?? payload?.user_prompt ?? payload?.message ?? '';
+    payloadSession = payload?.session_id ?? null;
+  } catch { /* no payload — no task advice */ }
+  const session = payloadSession ?? cliSession;
+  const { config, state, bac, flags, stage } = currentSnapshot(defaultHome(), session);
+  const dirs = personasDirs(config);
+  const persona = [renderPersona(stage.id, flags, dirs), renderFlavor(state, config, bac, dirs)].filter(Boolean).join('\n');
+  const block = renderBlock(stage, { bac, branch: flags.branch, hours_since_shot: null }, flags, persona, ENGINE_PATH, config.per_session ? session : null);
+  const advice = sweetSpotAdvice(prompt, bac, config);
+  return [block, advice ? `[BARTENDER: ${advice}]` : ''].filter(Boolean).join('\n');
+}
+
 async function hookInject() {
   try {
-    const raw = await readStdin();
-    let prompt = '';
-    let payloadSession = null;
-    try {
-      const payload = JSON.parse(raw);
-      prompt = payload?.prompt ?? payload?.user_prompt ?? payload?.message ?? '';
-      payloadSession = payload?.session_id ?? null;
-    } catch { /* no payload — no task advice */ }
-    const session = payloadSession ?? cliSession;
-    const { config, state, bac, flags, stage } = currentSnapshot(defaultHome(), session);
-    const dirs = personasDirs(config);
-    const persona = [renderPersona(stage.id, flags, dirs), renderFlavor(state, config, bac, dirs)].filter(Boolean).join('\n');
-    const block = renderBlock(stage, { bac, branch: flags.branch, hours_since_shot: null }, flags, persona, ENGINE_PATH, config.per_session ? session : null);
-    const advice = sweetSpotAdvice(prompt, bac, config);
-    const out = [block, advice ? `[BARTENDER: ${advice}]` : ''].filter(Boolean).join('\n');
+    const out = await injectionText(await readStdin());
     if (out) console.log(out);
   } catch { /* fail open */ }
+  return 0;
+}
+
+// Gemini BeforeAgent demands JSON-only stdout ("silence is mandatory"):
+// the block rides hookSpecificOutput.additionalContext, no-op is {}.
+async function hookInjectGemini() {
+  try {
+    const out = await injectionText(await readStdin());
+    console.log(out
+      ? JSON.stringify({ hookSpecificOutput: { hookEventName: 'BeforeAgent', additionalContext: out } })
+      : '{}');
+  } catch {
+    console.log('{}'); // fail open
+  }
   return 0;
 }
 
@@ -498,7 +515,8 @@ function gateVerdict(payload, stage, sessionArg) {
   if (Array.isArray(policy.block) && policy.block.includes(tool)) {
     const command = payload?.tool_input?.command ?? '';
     if (policy.except_substring && command.includes(policy.except_substring)) return { allow: true };
-    return { allow: false, reason: `[DRUNK] stage ${stage.id}: too drunk to type straight — ${tool} is off-limits. Sober up first: node "${ENGINE_PATH}"${sessionArg} sober` };
+    const display = payload?.tool_display ?? tool;
+    return { allow: false, reason: `[DRUNK] stage ${stage.id}: too drunk to type straight — ${display} is off-limits. Sober up first: node "${ENGINE_PATH}"${sessionArg} sober` };
   }
   return { allow: true };
 }
@@ -534,6 +552,33 @@ async function hookGateCodex() {
     return 0;
   } catch {
     return 0; // fail open
+  }
+}
+
+// Gemini built-in tool names → the canonical names stages.json policies use.
+const GEMINI_TOOL_NAMES = { run_shell_command: 'Bash', write_file: 'Write', replace: 'Edit' };
+
+// Gemini BeforeTool: JSON-only stdout, intentional blocks exit 0 with
+// { "decision": "deny", "reason" } (exit 2 is reserved for emergencies).
+async function hookGateGemini() {
+  try {
+    const payload = JSON.parse(await readStdin());
+    const session = payload?.session_id ?? cliSession;
+    const { config, stage } = currentSnapshot(defaultHome(), session);
+    const sessionArg = config.per_session && session ? ` --session "${session}"` : '';
+    const tool = payload?.tool_name ?? '';
+    const verdict = gateVerdict({ ...payload, tool_name: GEMINI_TOOL_NAMES[tool] ?? tool, tool_display: tool }, stage, sessionArg);
+    if (!verdict.allow) {
+      console.log(JSON.stringify({ decision: 'deny', reason: verdict.reason, systemMessage: verdict.reason }));
+    } else if (verdict.note) {
+      console.log(JSON.stringify({ decision: 'allow', systemMessage: verdict.note }));
+    } else {
+      console.log(JSON.stringify({ decision: 'allow' }));
+    }
+    return 0;
+  } catch {
+    console.log('{}'); // fail open
+    return 0;
   }
 }
 
@@ -765,10 +810,12 @@ async function main(argv) {
       return cmdHelp();
     case 'hook':
       if (rest[0] === 'inject') return hookInject();
+      if (rest[0] === 'inject-gemini') return hookInjectGemini();
       if (rest[0] === 'gate') return hookGate();
       if (rest[0] === 'gate-codex') return hookGateCodex();
+      if (rest[0] === 'gate-gemini') return hookGateGemini();
       if (rest[0] === 'session') return hookSession(rest.slice(1));
-      console.error('usage: drink.mjs hook inject|gate|gate-codex|session [intro-file]');
+      console.error('usage: drink.mjs hook inject|inject-gemini|gate|gate-codex|gate-gemini|session [intro-file]');
       return 2;
     default:
       console.error(USAGE);

@@ -21,7 +21,7 @@ test('config.json parses and carries pinned defaults', () => {
   for (const [key, value] of Object.entries(CONFIG_KEYS)) {
     assert.equal(config[key], value, `config.${key}`);
   }
-  assert.deepEqual(config.tolerance, { enabled: true, step: 0.05, cap: 2.0, window_days: 7 });
+  assert.deepEqual(config.tolerance, { enabled: true, step: 0.05, cap: 2.0, window_days: 7, min_age_hours: 24 });
   assert.deepEqual(config.hangxiety, { peak_min: 1.0, after_hours: 8, bac_below: 0.2 });
 });
 

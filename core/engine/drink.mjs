@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ENGINE_DIR = dirname(fileURLToPath(import.meta.url));
 const CORE_DIR = join(ENGINE_DIR, '..');
@@ -89,7 +89,11 @@ export function toleranceMultiplier(shots, config, now = Date.now()) {
   const t = config.tolerance;
   if (!t?.enabled) return 1;
   const windowMs = t.window_days * 24 * HOUR_MS;
-  const count = shots.filter((s) => now - s.at >= 0 && now - s.at <= windowMs).length;
+  const minAgeMs = (t.min_age_hours ?? 0) * HOUR_MS;
+  const count = shots.filter((s) => {
+    const age = now - s.at;
+    return age >= minAgeMs && age <= windowMs;
+  }).length;
   return Math.min(t.cap, 1 + t.step * count);
 }
 
@@ -148,4 +152,146 @@ export function renderBlock(stage, computed, flags, personaText, enginePath) {
   parts.push(`tools: ${policySummary(stage.tool_policy)}`);
   const head = `[DRUNK: ${parts.join(' | ')}`;
   return `${head}\n${personaText ? `${personaText}\n` : ''}| self-serve: node "${enginePath}" shot]`;
+}
+
+const ENGINE_PATH = fileURLToPath(import.meta.url);
+
+function currentSnapshot(home) {
+  const config = loadConfig(home);
+  const state = loadState(home);
+  const now = Date.now();
+  const { bac: rawBac } = computeBac(state, config, now);
+  const bac = Math.round(rawBac * 100) / 100; // product precision; keeps stage boundaries stable under ms-level decay
+  const flags = computeFlags(state, config, now);
+  const stage = resolveStage(bac, loadStages(), flags.tolerance_mult);
+  return { config, state, now, bac, flags, stage };
+}
+
+function readStdin() {
+  return new Promise((resolve) => {
+    if (process.stdin.isTTY) return resolve('');
+    let data = '';
+    process.stdin.on('data', (chunk) => { data += chunk; });
+    process.stdin.on('end', () => resolve(data));
+    process.stdin.on('error', () => resolve(''));
+  });
+}
+
+async function hookInject() {
+  try {
+    await readStdin();
+    const { bac, flags, stage } = currentSnapshot(defaultHome());
+    const persona = renderPersona(stage.id, flags);
+    const block = renderBlock(stage, { bac, branch: flags.branch, hours_since_shot: null }, flags, persona, ENGINE_PATH);
+    if (block) console.log(block);
+  } catch { /* fail open */ }
+  return 0;
+}
+
+async function hookGate() {
+  try {
+    const payload = JSON.parse(await readStdin());
+    const { stage } = currentSnapshot(defaultHome());
+    const policy = stage.tool_policy;
+    if (policy === 'allow') return 0;
+    if (policy === 'warn') {
+      console.log(`[DRUNK] stage ${stage.id}: motor skills shaky — tools allowed, aim carefully`);
+      return 0;
+    }
+    if (policy === 'block_all') {
+      console.error(`[DRUNK] stage ${stage.id}: unresponsive — no tools. The user can revive the session from a terminal: node "${ENGINE_PATH}" sober`);
+      return 2;
+    }
+    const tool = payload?.tool_name ?? '';
+    if (Array.isArray(policy.block) && policy.block.includes(tool)) {
+      const command = payload?.tool_input?.command ?? '';
+      if (policy.except_substring && command.includes(policy.except_substring)) return 0;
+      console.error(`[DRUNK] stage ${stage.id}: too drunk to type straight — ${tool} is off-limits. Sober up first: node "${ENGINE_PATH}" sober`);
+      return 2;
+    }
+    return 0;
+  } catch {
+    return 0; // fail open
+  }
+}
+
+function cmdShot(rest) {
+  const home = defaultHome();
+  const config = loadConfig(home);
+  const ml = rest[0] !== undefined ? Number(rest[0]) : undefined;
+  const abv = rest[1] !== undefined ? Number(rest[1]) : undefined;
+  if ((ml !== undefined && !Number.isFinite(ml)) || (abv !== undefined && !Number.isFinite(abv))) {
+    console.error('usage: drink.mjs shot [ml] [abv]');
+    return 2;
+  }
+  const state = recordShot(loadState(home), config, { ml, abv }, Date.now());
+  saveState(home, state);
+  const { bac } = computeBac(state, config, Date.now());
+  const flags = computeFlags(state, config, Date.now());
+  const stage = resolveStage(bac, loadStages(), flags.tolerance_mult);
+  console.log(`poured: BAC ${Number(bac.toFixed(2))}‰ | stage: ${stage.id}`);
+  return 0;
+}
+
+function cmdStatus(rest) {
+  const { bac, flags, stage } = currentSnapshot(defaultHome());
+  if (rest.includes('--json')) {
+    console.log(JSON.stringify({
+      bac: Number(bac.toFixed(4)),
+      stage: stage.id,
+      branch: flags.branch,
+      hangxiety: flags.hangxiety,
+      tolerance_mult: flags.tolerance_mult,
+    }));
+  } else {
+    const arrow = flags.branch === 'rising' ? '↑' : '↓';
+    console.log(`BAC ${Number(bac.toFixed(2))}‰ ${arrow}${flags.branch} | stage: ${stage.id} | hangxiety: ${flags.hangxiety ? 'yes' : 'no'} | tolerance ×${flags.tolerance_mult}`);
+  }
+  return 0;
+}
+
+function cmdSober() {
+  const home = defaultHome();
+  saveState(home, soberState(loadState(home), Date.now()));
+  console.log('sober. clean slate.');
+  return 0;
+}
+
+function cmdSimulate(rest) {
+  const bac = Number(rest[0]);
+  if (!Number.isFinite(bac) || bac < 0) {
+    console.error('usage: drink.mjs simulate <bac>');
+    return 2;
+  }
+  const stage = resolveStage(bac, loadStages(), 1);
+  const flags = { branch: 'rising', hangxiety: false, tolerance_mult: 1 };
+  const persona = renderPersona(stage.id, flags);
+  const block = renderBlock(stage, { bac, branch: 'rising', hours_since_shot: 0 }, flags, persona, ENGINE_PATH);
+  if (block) console.log(block);
+  return 0;
+}
+
+async function main(argv) {
+  const [cmd, ...rest] = argv;
+  switch (cmd) {
+    case 'shot': return cmdShot(rest);
+    case 'status': return cmdStatus(rest);
+    case 'sober': return cmdSober();
+    case 'simulate': return cmdSimulate(rest);
+    case 'hook':
+      if (rest[0] === 'inject') return hookInject();
+      if (rest[0] === 'gate') return hookGate();
+      console.error('usage: drink.mjs hook inject|gate');
+      return 2;
+    default:
+      console.error('usage: drink.mjs shot [ml] [abv] | status [--json] | sober | simulate <bac> | hook inject|gate');
+      return 2;
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main(process.argv.slice(2)).then(
+    (code) => { process.exitCode = code; },
+    (err) => { console.error(err?.message ?? err); process.exitCode = 1; },
+  );
 }

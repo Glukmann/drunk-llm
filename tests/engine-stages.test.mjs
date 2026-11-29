@@ -33,8 +33,14 @@ test('tolerance multiplier shifts stage thresholds', () => {
 
 test('toleranceMultiplier: 25 shots in window hit the cap', () => {
   const cfg = tmpConfig();
-  const shots = Array.from({ length: 25 }, (_, i) => ({ at: T0 - i * 1000, delta: 0.3 }));
+  const shots = Array.from({ length: 25 }, (_, i) => ({ at: T0 - (2 + i * 0.2) * 24 * HOUR, delta: 0.3 }));
   assert.equal(toleranceMultiplier(shots, cfg, T0), 2.0);
+});
+
+test('toleranceMultiplier ignores fresh shots younger than min_age_hours', () => {
+  const cfg = tmpConfig();
+  assert.equal(toleranceMultiplier([{ at: T0 - HOUR, delta: 0.3 }], cfg, T0), 1);
+  assert.equal(toleranceMultiplier([{ at: T0 - 25 * HOUR, delta: 0.3 }], cfg, T0), 1.05);
 });
 
 test('toleranceMultiplier: no shots -> 1, disabled -> 1', () => {
@@ -72,7 +78,7 @@ test('hangxiety does not fire on a small peak or too soon', () => {
 
 test('computeFlags carries branch and tolerance_mult', () => {
   const cfg = tmpConfig();
-  const s = { ...hangoverState(1.5, T0, T0), last_shot_at: T0, shots: [{ at: T0, delta: 0.3 }] };
+  const s = { ...hangoverState(1.5, T0, T0), last_shot_at: T0, shots: [{ at: T0 - 25 * HOUR, delta: 0.3 }] };
   const flags = computeFlags(s, cfg, T0 + 10 * 60_000);
   assert.equal(flags.branch, 'rising');
   assert.equal(flags.tolerance_mult, 1.05);

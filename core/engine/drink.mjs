@@ -80,3 +80,35 @@ export function computeBac(state, config, now = Date.now()) {
 export function soberState(state, now = Date.now()) {
   return { ...state, bac: 0, updated_at: now, sobered_at: now };
 }
+
+export function loadStages(path = join(CORE_DIR, 'stages.json')) {
+  return JSON.parse(readFileSync(path, 'utf8')).stages;
+}
+
+export function toleranceMultiplier(shots, config, now = Date.now()) {
+  const t = config.tolerance;
+  if (!t?.enabled) return 1;
+  const windowMs = t.window_days * 24 * HOUR_MS;
+  const count = shots.filter((s) => now - s.at >= 0 && now - s.at <= windowMs).length;
+  return Math.min(t.cap, 1 + t.step * count);
+}
+
+export function resolveStage(bac, stages, mult = 1) {
+  let match = stages[0];
+  for (const s of stages) {
+    if (bac >= s.bac_min * mult && bac <= s.bac_max * mult) match = s;
+  }
+  return match;
+}
+
+export function computeFlags(state, config, now = Date.now()) {
+  const { bac, branch } = computeBac(state, config, now);
+  const h = config.hangxiety;
+  const hangxiety = Boolean(
+    state.peak &&
+    state.peak.bac >= h.peak_min &&
+    now - state.peak.at >= h.after_hours * HOUR_MS &&
+    bac < h.bac_below
+  );
+  return { branch, hangxiety, tolerance_mult: toleranceMultiplier(state.shots, config, now) };
+}

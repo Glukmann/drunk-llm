@@ -21,13 +21,12 @@ and any TLA in the graph kills activation — is fixed in v0.2.1 (`createRequire
 require-ability regression test; docs gaps from the same report landed in the adapter README
 and ACCEPTANCE.md. Field finding carried to B6: `appendSystemContext` renders as user-turn
 text, so the adapter prepends a `[SYSTEM NOTE:]` trust line.
-**Item 6 follow-up (same day):** trust line reaches the model but deepseek-v4-flash still
-refuses the persona ("signed SYSTEM NOTE, changes nothing"). Runtime source says otherwise
-than the model: `composeSystemPromptWithHookContext` is a plain join into the real system
-prompt — no user-wrap exists in code. Shipped `contextPlacement: prepend` config (head of
-the system prompt) as the experiment knob; decisive probe is the gateway's
-`--raw-stream` payload dump (system vs user role), plus Telegram / second-model probes.
-Outcome pending in issue #1; core trust-line decision rides iter3 with this data.
+**Item 6 RESOLVED (same day, field-confirmed):** after v0.2.1 + the placement tooling the live
+agent adopts the persona — owner report "all works", issue #1 closed. Reference data kept for
+future reports: runtime source composes the block into the real system prompt (plain join, no
+user-wrap in code), so a model claiming "it arrived in my user message" is reporting its own
+skepticism, not the payload; the `contextPlacement` knob and the `--raw-stream` probe remain
+the standing toolkit. Core trust-line decision still rides iter3 (B6) with this data.
 
 ## B2 — Smart bartender (DONE 2026-11-29)
 

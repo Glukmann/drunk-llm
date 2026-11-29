@@ -89,6 +89,8 @@ Three hypotheses, three probes:
 
 A paranoid model can reject *any* text it didn't expect; the trust line helps cooperative models, not adversarial ones. Report what the raw payload shows — that answer feeds everyone.
 
+**Field outcome (2026-11-29):** resolved — with the trust line and the placement tooling in place, the live agent adopts the persona (issue #1, closed). Keep this section as the diagnostic path for the next stubborn model.
+
 Non-user triggers (cron, heartbeat, memory) never get the persona. `before_tool_call` needs no conversation grant; prompt injection additionally respects the host's `allowPromptModification` / `allowPromptInjection` policies.
 
 ## Notes for porting to other agent systems

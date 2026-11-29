@@ -31,7 +31,7 @@ Everything is imitation at the behavior level: no bypass instructions anywhere, 
 | System | Adapter | Install | Status | Live-tested |
 |---|---|---|---|---|
 | Kimi Code | [`adapters/kimi-code/`](adapters/kimi-code/README.md) | `/plugins install dist/kimi-code` | ✅ supported | ✅ real session |
-| OpenClaw | [`adapters/openclaw/`](adapters/openclaw/README.md) | `openclaw plugins install --link dist/openclaw` | ✅ supported | ✅ live 2026.11.12 (injection verified; gate pending) |
+| OpenClaw | [`adapters/openclaw/`](adapters/openclaw/README.md) | `openclaw plugins install --link dist/openclaw` | ✅ supported | ✅ live 2026.11.12 (injection + persona verified; gate pending) |
 | Claude Code | [`adapters/claude-code/`](adapters/claude-code/README.md) | `claude --plugin-dir dist/claude-code` | ✅ supported | ⏳ mock-host tests only |
 | OpenCode | [`adapters/opencode/`](adapters/opencode/README.md) | `"plugins": ["<repo>/dist/opencode"]` in `opencode.jsonc` | ✅ supported (+ native sampling) | ⏳ mock-host tests only |
 | Codex CLI | [`adapters/codex/`](adapters/codex/README.md) | copy `dist/codex` into `~/.codex/` | ✅ supported | ⏳ payload-level tests only |

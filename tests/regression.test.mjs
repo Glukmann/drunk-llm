@@ -43,10 +43,13 @@ test('gate: iter2 eval prompts regenerate byte-identically', () => {
     const generated = readdirSync(generatedDir).sort();
     const published = readdirSync(publishedDir).sort();
     assert.deepEqual(generated, published, 'same prompt file set as the published iter2 run');
+    // Prompts embed the generating machine's absolute engine path in the
+    // self-serve line; normalize it so the gate is machine-independent.
+    const normalize = (text) => text.replaceAll(/node "[^"]*drink\.mjs"/g, 'node "<engine>"');
     for (const f of published) {
       assert.equal(
-        readFileSync(join(generatedDir, f), 'utf8'),
-        readFileSync(join(publishedDir, f), 'utf8'),
+        normalize(readFileSync(join(generatedDir, f), 'utf8')),
+        normalize(readFileSync(join(publishedDir, f), 'utf8')),
         `${f} drifted — stages/personas/block format changed; rerun the matrix (evals/README.md)`,
       );
     }

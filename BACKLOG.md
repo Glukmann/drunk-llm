@@ -14,8 +14,13 @@ injection on user turns, `before_tool_call` gating with Kimi→OpenClaw tool-nam
 one `/drink` command (shot/status/sober/council/bar), council via `enqueueNextTurnInjection`
 + `continueAgent`. Shared `core/` untouched. Build target `dist/openclaw/`, 16 adapter tests
 + bundle test, spec in `adapters/openclaw/README.md`.
-**Remaining acceptance:** live check on the owner's assistant — `[DRUNK:]` block visible after
-`/drink shot`, gate blocks `exec` at stupor.
+**Live acceptance (2026-11-29):** first live report received — OpenClaw 2026.11.12, Ubuntu,
+Node 24. Injection verified end-to-end on a live turn; matrix row moved to ✅ (gate/council/
+bartender live checks still open). The report's blocker — the loader `require()`s the entry
+and any TLA in the graph kills activation — is fixed in v0.2.1 (`createRequire` entry) with a
+require-ability regression test; docs gaps from the same report landed in the adapter README
+and ACCEPTANCE.md. Field finding carried to B6: `appendSystemContext` renders as user-turn
+text, so the adapter prepends a `[SYSTEM NOTE:]` trust line.
 
 ## B2 — Smart bartender (DONE 2026-11-29)
 
@@ -148,6 +153,10 @@ Order by owner interest; each starts with an extension-point spike like B1:
 ("pour out ten before judging one").
 **Scope:** one-persona change, rerun iter2 matrix, publish as `evals/published/iter3` with a
 delta section in EXPERIMENT.md. Keep only if the 0.6‰ peak grows without accuracy/format loss.
+**Also in scope:** consider promoting the openclaw adapter's `[SYSTEM NOTE:]` trust line into
+the core `renderBlock` (live finding: injected context can render as user-turn text and get
+dismissed as prompt injection) — a core block change requires this same matrix rerun, so it
+rides iter3.
 
 ## B7 — Optional LLM judge for creative quality
 

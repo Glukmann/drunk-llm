@@ -1,6 +1,6 @@
 {
   "name": "drink",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "description": "Intoxication-stage behavior modifier: 8 stages, personas, tool gating, and the double council",
   "author": { "name": "drunk-llm" },
   "repository": "https://github.com/Glukmann/drunk-llm",

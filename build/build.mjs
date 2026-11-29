@@ -11,6 +11,8 @@ mkdirSync(OUT, { recursive: true });
 
 const missing = [];
 
+const ROOT_PKG = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+
 function check(cond, label) {
   if (!cond) missing.push(label);
 }
@@ -28,6 +30,7 @@ function buildKimiCode() {
   copyCore(bundle);
 
   const manifest = JSON.parse(readFileSync(join(bundle, 'kimi.plugin.json'), 'utf8'));
+  check(manifest.version === ROOT_PKG.version, 'kimi.plugin.json: version must match package.json');
   for (const h of manifest.hooks ?? []) {
     const rel = h.command.replace(/^node \.\//, '').split(' ')[0];
     check(existsSync(join(bundle, rel)), `hook path: ${rel}`);
@@ -50,6 +53,7 @@ function buildOpenclaw() {
   check(manifest.id === 'drunk-llm', 'openclaw.plugin.json: id must be drunk-llm');
   check((manifest.commandAliases ?? []).some((a) => a.name === 'drink'), 'openclaw.plugin.json: commandAliases must include drink');
   const pkg = JSON.parse(readFileSync(join(bundle, 'package.json'), 'utf8'));
+  check(pkg.version === ROOT_PKG.version, 'openclaw package.json: version must match package.json');
   check((pkg.openclaw?.extensions ?? []).includes('./index.mjs'), 'package.json: openclaw.extensions must include ./index.mjs');
   const entry = readFileSync(join(bundle, 'index.mjs'), 'utf8');
   for (const needle of ['before_prompt_build', 'before_tool_call', "registerCommand", 'core']) {
@@ -66,6 +70,7 @@ function buildClaudeCode() {
 
   const manifest = JSON.parse(readFileSync(join(bundle, '.claude-plugin', 'plugin.json'), 'utf8'));
   check(manifest.name === 'drink', '.claude-plugin/plugin.json: name must be drink');
+  check(manifest.version === ROOT_PKG.version, 'claude plugin.json: version must match package.json');
   const hooks = JSON.parse(readFileSync(join(bundle, 'hooks', 'hooks.json'), 'utf8')).hooks ?? {};
   for (const event of ['SessionStart', 'UserPromptSubmit', 'PreToolUse']) {
     check(Array.isArray(hooks[event]) && hooks[event].length > 0, `hooks.json: missing ${event}`);
@@ -95,6 +100,7 @@ function buildOpencode() {
 
   const pkg = JSON.parse(readFileSync(join(bundle, 'package.json'), 'utf8'));
   check(pkg.type === 'module' && pkg.exports === './index.mjs', 'opencode package.json: exports ./index.mjs');
+  check(pkg.version === ROOT_PKG.version, 'opencode package.json: version must match package.json');
   const entry = readFileSync(join(bundle, 'index.mjs'), 'utf8');
   for (const needle of ["ctx.session.hook('context'", "ctx.tool.hook('execute.before'", 'command', 'drunk-llm']) {
     check(entry.includes(needle), `opencode index.mjs: missing ${needle}`);

@@ -4,7 +4,7 @@ Native OpenClaw plugin (`adapters/openclaw/`, bundled to `dist/openclaw/`). Unli
 
 Built and verified against **OpenClaw 2026.11.3** (API surface confirmed against the installed runtime, not only the docs).
 
-**Testing status:** ⏳ unit-tested against a mocked Plugin SDK; the API surface was verified on an installed runtime, but the plugin has not yet run on a live gateway. Live reports welcome — the full clean-room checklist is [ACCEPTANCE.md](ACCEPTANCE.md).
+**Testing status:** ✅ live-tested on OpenClaw 2026.11.12 (Ubuntu 24.04, Node 24): activation, injection verified end-to-end on a live turn, commands. Tool gating, council and bartender advisories still pending a live run — the clean-room checklist is [ACCEPTANCE.md](ACCEPTANCE.md).
 
 ## How it maps
 
@@ -41,7 +41,11 @@ The prompt hook is conversation-gated; grant it in `openclaw.json` (hot-reloaded
 }
 ```
 
-Verify: `openclaw plugins inspect drunk-llm --runtime --json` should list both typed hooks and the `drink` command.
+Verify: `openclaw plugins inspect drunk-llm --runtime --json` reports `hookCount: 2` and `commands: ["drink"]` (typed `api.on(...)` hooks do not enumerate in `hookNames` on 2026.11.x — `hookNames: []` with `hookCount: 2` is healthy).
+
+If activation fails: fix the cause, then `openclaw plugins reload drunk-llm`. While the plugin is in the failed state you may see `plugin not found (stale config entry ignored)` from `plugins enable` and `persisted but was not applied` from `config set` — both clear up after the reload; they are symptoms of the broken activation, not separate problems.
+
+**Where `/drink` works** (2026.11.12): slash commands are intercepted only in chat channels (Telegram, Control UI, TUI). The OpenAI-compat `POST /v1/chat/completions` and `openclaw agent -m "/drink ..."` deliver the text to the model as an ordinary message — no interception.
 
 Plugins load in the **Gateway process** — with `gateway.mode: "remote"` run the install on the gateway host itself (copy or clone the repo there); the desktop app and its local CLI only manage the connection.
 
@@ -75,3 +79,8 @@ Non-user triggers (cron, heartbeat, memory) never get the persona. `before_tool_
 ## Notes for porting to other agent systems
 
 The whole adapter is ~150 lines against three SDK primitives (prompt hook, tool gate, command). Any host with equivalents — a pre-prompt hook, a pre-tool hook, and a command surface — can carry the same core; see `docs/proxy-setup.md` for the harness-free sampling layer.
+
+Two hard-won porting notes (live report, 2026.11.12):
+
+- **The entry must be require()-able.** OpenClaw's loader `require()`s the plugin entry, so no top-level await anywhere in its import graph (`ERR_REQUIRE_ASYNC_MODULE` otherwise) — the engine loads via `createRequire`, and the SDK import has an identity fallback. Mock-SDK unit tests cannot see this; only a live load can.
+- **`appendSystemContext` may render as user-turn text.** Models can dismiss the `[DRUNK:]` block as a prompt-injection attempt; the adapter prepends a `[SYSTEM NOTE:]` trust line for exactly this reason. Check where your host renders injected context.

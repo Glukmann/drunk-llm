@@ -10,8 +10,9 @@ const manifest = () => JSON.parse(readFileSync(join(ADAPTER, 'kimi.plugin.json')
 
 test('manifest parses with required fields', () => {
   const m = manifest();
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
   assert.equal(m.name, 'drunk');
-  assert.equal(m.version, '0.1.0');
+  assert.equal(m.version, pkg.version);
   assert.ok(m.description.length > 0);
   assert.equal(m.skills, './skills/');
   assert.equal(m.commands, './commands/');

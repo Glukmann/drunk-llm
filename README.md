@@ -31,14 +31,14 @@ Everything is imitation at the behavior level: no bypass instructions anywhere, 
 | System | Adapter | Install | Status | Live-tested |
 |---|---|---|---|---|
 | Kimi Code | [`adapters/kimi-code/`](adapters/kimi-code/README.md) | `/plugins install dist/kimi-code` | ✅ supported | ✅ real session |
-| OpenClaw | [`adapters/openclaw/`](adapters/openclaw/README.md) | `openclaw plugins install --link dist/openclaw` | ✅ supported | ⏳ pending (needs a gateway install) |
+| OpenClaw | [`adapters/openclaw/`](adapters/openclaw/README.md) | `openclaw plugins install --link dist/openclaw` | ✅ supported | ✅ live 2026.11.12 (injection verified; gate pending) |
 | Claude Code | [`adapters/claude-code/`](adapters/claude-code/README.md) | `claude --plugin-dir dist/claude-code` | ✅ supported | ⏳ mock-host tests only |
 | OpenCode | [`adapters/opencode/`](adapters/opencode/README.md) | `"plugins": ["<repo>/dist/opencode"]` in `opencode.jsonc` | ✅ supported (+ native sampling) | ⏳ mock-host tests only |
 | Codex CLI | [`adapters/codex/`](adapters/codex/README.md) | copy `dist/codex` into `~/.codex/` | ✅ supported | ⏳ payload-level tests only |
 | Gemini CLI | [`adapters/gemini/`](adapters/gemini/README.md) | `gemini extensions install dist/gemini` | ✅ supported | ⏳ payload-level tests only |
 | OpenHands / Aider | — | — | research | — |
 
-**What "supported" means here:** the adapter passes the shared acceptance suite — state injection, tool gating, and commands exercised against the host's *documented* API (mocked plugin context or real hook payloads), plus a bundle-load check. It does **not** mean the adapter has been run inside every real host yet — only Kimi Code has been live-tested so far. Hosts evolve and documented APIs drift.
+**What "supported" means here:** the adapter passes the shared acceptance suite — state injection, tool gating, and commands exercised against the host's *documented* API (mocked plugin context or real hook payloads), plus a bundle-load check. It does **not** mean the adapter has been run inside every real host yet — so far only Kimi Code and OpenClaw have been live-tested. Hosts evolve and documented APIs drift.
 
 **Field reports — success counts double.** Installed one of the ⏳ adapters? Tell us how it went — *especially* if everything just worked. A one-line "works on Codex 0.117 / macOS" is exactly what turns ⏳ into ✅, and silence is the only bad report. And the adapters are yours to change at install: retune the config, swap personas, rewrite hook paths, patch the plugin code — they're thin on purpose (MIT). If you had to modify something to make it work, that diff **is** the report we want most: paste it into a [live report issue](https://github.com/Glukmann/drunk-llm/issues/new?template=live-report.md) with your host and version.
 

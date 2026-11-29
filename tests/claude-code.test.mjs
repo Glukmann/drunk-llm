@@ -97,8 +97,9 @@ test('root README carries a current support matrix', () => {
 test('the matrix is honest about live-testing coverage', () => {
   const text = readFileSync(join(ROOT, 'README.md'), 'utf8');
   assert.match(text, /\| Live-tested \|/, 'the live-tested column exists');
-  assert.match(text, /Kimi Code \|.*✅ real session/, 'only Kimi Code is live-tested');
-  for (const row of ['OpenClaw', 'Claude Code', 'OpenCode', 'Codex CLI', 'Gemini CLI']) {
+  assert.match(text, /Kimi Code \|.*✅ real session/, 'Kimi Code is live-tested');
+  assert.match(text, /\| OpenClaw \|.*✅ live/, 'OpenClaw is live-tested (injection verified)');
+  for (const row of ['Claude Code', 'OpenCode', 'Codex CLI', 'Gemini CLI']) {
     assert.match(text, new RegExp(`\\| ${row} \\|.*⏳`), `${row} is marked as not live-tested`);
   }
   assert.match(text, /does \*\*not\*\* mean the adapter has been run inside every real host/i);

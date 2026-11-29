@@ -1,6 +1,6 @@
 {
   "name": "drunk-llm",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Intoxication-stage behavior modifier for your agent: measured sweet-spot dosing, personas, tool gating. Style and confidence — never a safety bypass.",
   "contextFileName": "GEMINI.md"
 }

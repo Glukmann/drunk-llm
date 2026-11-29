@@ -207,7 +207,8 @@ test('openclaw adapter appends the bartender line and serves /drink suggest', as
 
   const inject = hooks.get('before_prompt_build');
   const soberIdeation = await inject({ currentUserMessage: 'придумай слоган', prompt: '' }, { trigger: 'user' });
-  assert.match(soberIdeation.appendSystemContext, /^\[BARTENDER: /, 'sober + ideation: lone bartender line');
+  assert.match(soberIdeation.appendSystemContext, /^\[SYSTEM NOTE: [^\n]*\n\[BARTENDER: /, 'sober + ideation: trust note + lone bartender line');
+  assert.ok(!soberIdeation.appendSystemContext.includes('[DRUNK: '), 'no state block when sober');
 
   const shot = await commands.get('drink').handler({ args: 'shot' });
   assert.match(shot.text, /poured/);

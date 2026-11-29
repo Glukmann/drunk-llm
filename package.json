@@ -1,6 +1,6 @@
 {
   "name": "drunk-llm",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Intoxication-stage behavior modifier for LLM agents: state engine, personas, agent-CLI adapters, sampling proxy",
   "type": "module",
   "scripts": {

@@ -8,7 +8,7 @@ const ENGINE_DIR = dirname(fileURLToPath(import.meta.url));
 const CORE_DIR = join(ENGINE_DIR, '..');
 const HOUR_MS = 3_600_000;
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 export const REPO_URL = 'https://github.com/Glukmann/drunk-llm';
 const USAGE = 'usage: drink.mjs shot [ml] [abv] | pour [name] | status [--json] | sober | suggest [task] | preset [task] | council <idea> | pack | simulate <bac> | hook inject|gate|session';
 

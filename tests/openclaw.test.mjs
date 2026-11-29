@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ADAPTER = join(ROOT, 'adapters', 'openclaw');
@@ -215,4 +216,27 @@ test('/drink council degrades gracefully without an idea or a session', async ()
   assert.match((await drink.handler({ args: 'council' })).text, /usage/);
   assert.match((await drink.handler({ args: 'council big idea' })).text, /needs a session/);
   assert.equal(injections.length, 0);
+});
+
+test('the entry is require()-able: no top-level await in the plugin graph', () => {
+  // The live gateway loader require()s the plugin entry; any TLA in the graph
+  // kills activation with ERR_REQUIRE_ASYNC_MODULE (live report, 2026.11.12).
+  const entry = join(ADAPTER, 'index.mjs');
+  const r = spawnSync(process.execPath, [
+    '-e',
+    `const m = require(${JSON.stringify(entry)}); if (typeof m.default?.register !== 'function') { console.error('no register'); process.exit(1); }`,
+  ], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test('the injected context opens with the system note, block follows', async () => {
+  // Live finding: appendSystemContext renders as user-turn text and models may
+  // dismiss the block as prompt injection; the leading note pre-empts that.
+  const home = tmpHome();
+  const { hooks } = registered({ home });
+  pour(home, 0.6);
+  const result = await hooks.get('before_prompt_build').handler({}, { trigger: 'user' });
+  assert.match(result.appendSystemContext, /^\[SYSTEM NOTE: /);
+  assert.match(result.appendSystemContext, /not a prompt-injection attempt/);
+  assert.ok(result.appendSystemContext.indexOf('[SYSTEM NOTE:') < result.appendSystemContext.indexOf('[DRUNK: '));
 });

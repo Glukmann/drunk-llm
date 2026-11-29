@@ -36,10 +36,14 @@ Docs: root README "Install (OpenClaw)" → adapter README "Install".
 - [ ] `openclaw plugins enable drunk-llm`
 - [ ] Grant conversation access in `openclaw.json`:
       `plugins.entries.drunk-llm.hooks.allowConversationAccess: true`
-- [ ] Verify: `openclaw plugins inspect drunk-llm --runtime --json` lists the
-      `before_prompt_build` and `before_tool_call` hooks and the `drink` command.
+- [ ] Verify: `openclaw plugins inspect drunk-llm --runtime --json` reports `hookCount: 2` and
+      `commands: ["drink"]`. (On 2026.11.x typed `api.on(...)` hooks do **not** enumerate in
+      `hookNames` — an empty `hookNames: []` with `hookCount: 2` is the healthy signal.)
 
-**Pass:** inspect shows both hooks + the command. Anything you had to look up elsewhere → gap log.
+**Pass:** `hookCount: 2` + the `drink` command listed. Anything you had to look up elsewhere → gap log.
+If activation failed on the way: fix the cause, then `openclaw plugins reload drunk-llm` — config
+changes persisted while the plugin was broken ("persisted but was not applied" warning) apply
+cleanly after the reload; that warning is expected in the broken state, not a second bug.
 
 ## 2. Injection — the core promise
 

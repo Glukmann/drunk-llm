@@ -109,9 +109,13 @@ Order by owner interest; each starts with an extension-point spike like B1:
   PreToolUse `Bash|Edit|Write` → gate); payload format is native to the engine (Kimi cloned
   this API), zero translation; command set generated from the kimi adapter with
   `CLAUDE_PLUGIN_ROOT`; install via `claude --plugin-dir dist/claude-code`
-- Codex CLI
-- Gemini CLI
-- OpenHands / Aider (research first — extension models differ)
+- Codex CLI — hooks (Stop, PreToolUse relay); spike the hook payload format
+- OpenCode (SST, ~180k★, MIT) — first-class TS plugin API (`tool.execute.before` blocks,
+  event hooks, markdown commands); **top priority** — biggest user base with a real plugin surface
+- Gemini CLI — extensions (gemini-extension.json: commands/MCP/context) + settings hooks;
+  bonus: the adapter nearly covers Qwen Code (a Gemini CLI fork) for free
+- Cursor (cursor-agent CLI + hooks beta) / Antigravity — research first
+- OpenHands / Aider / Goose — poor fit (no per-prompt injection point), keep as research
 **Acceptance per adapter:** same as B1 (injection visible, gate works, shared core untouched).
 
 ## B6 — Persona tuning iteration 3 (quantity-first directive)

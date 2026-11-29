@@ -109,9 +109,13 @@ Order by owner interest; each starts with an extension-point spike like B1:
   PreToolUse `Bash|Edit|Write` → gate); payload format is native to the engine (Kimi cloned
   this API), zero translation; command set generated from the kimi adapter with
   `CLAUDE_PLUGIN_ROOT`; install via `claude --plugin-dir dist/claude-code`
+- ~~OpenCode~~ — DONE 2026-11-29: V2 plugin (`Plugin.define`, `setup(ctx)`) built against the
+  official server API — `ctx.session.hook("context")` pushes the block into `event.system` AND
+  applies the stage `sampling_hint` to `event.options.temperature/topP` (**first adapter with
+  native weight-level drunkenness, no proxy**); `ctx.tool.hook("execute.before")` gates by
+  throwing in-character errors; `ctx.command.transform` registers `/drink` with in-process
+  subcommands; per-session via the hook's `sessionID`; install as a directory plugin entry
 - Codex CLI — hooks (Stop, PreToolUse relay); spike the hook payload format
-- OpenCode (SST, ~180k★, MIT) — first-class TS plugin API (`tool.execute.before` blocks,
-  event hooks, markdown commands); **top priority** — biggest user base with a real plugin surface
 - Gemini CLI — extensions (gemini-extension.json: commands/MCP/context) + settings hooks;
   bonus: the adapter nearly covers Qwen Code (a Gemini CLI fork) for free
 - Cursor (cursor-agent CLI + hooks beta) / Antigravity — research first

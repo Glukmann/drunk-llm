@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -85,9 +85,27 @@ function buildClaudeCode() {
   return bundle;
 }
 
+function buildOpencode() {
+  const bundle = join(OUT, 'opencode');
+  mkdirSync(bundle, { recursive: true });
+  cpSync(join(ROOT, 'adapters', 'opencode'), bundle, { recursive: true });
+  copyCore(bundle);
+  // Some loaders only pick up index.{ts,js} in a plugin directory; keep a shim.
+  writeFileSync(join(bundle, 'index.js'), "export { default } from './index.mjs';\n");
+
+  const pkg = JSON.parse(readFileSync(join(bundle, 'package.json'), 'utf8'));
+  check(pkg.type === 'module' && pkg.exports === './index.mjs', 'opencode package.json: exports ./index.mjs');
+  const entry = readFileSync(join(bundle, 'index.mjs'), 'utf8');
+  for (const needle of ["ctx.session.hook('context'", "ctx.tool.hook('execute.before'", 'command', 'drunk-llm']) {
+    check(entry.includes(needle), `opencode index.mjs: missing ${needle}`);
+  }
+  return bundle;
+}
+
 const kimi = buildKimiCode();
 const openclaw = buildOpenclaw();
 const claude = buildClaudeCode();
+const opencode = buildOpencode();
 
 if (missing.length) {
   console.error(`build: broken bundle, missing:\n - ${missing.join('\n - ')}`);
@@ -96,3 +114,4 @@ if (missing.length) {
 console.log(`Kimi Code:   /plugins install ${kimi}`);
 console.log(`OpenClaw:    openclaw plugins install --link ${openclaw} --force && openclaw plugins enable drunk-llm`);
 console.log(`Claude Code: claude --plugin-dir ${claude}`);
+console.log(`OpenCode:    add to opencode.json(c): { "plugins": ["${opencode}"] }`);

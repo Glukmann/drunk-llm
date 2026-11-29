@@ -24,7 +24,9 @@ Everything is imitation at the behavior level: no bypass instructions anywhere, 
 | Gemini CLI | — | — | planned | — |
 | OpenHands / Aider | — | — | research | — |
 
-**What "supported" means here:** the adapter passes the shared acceptance suite — state injection, tool gating, and commands exercised against the host's *documented* API (mocked plugin context or real hook payloads), plus a bundle-load check. It does **not** mean the adapter has been run inside every real host yet — only Kimi Code has been live-tested so far. Hosts evolve and documented APIs drift; if you install one of the ⏳ adapters and something misbehaves, please open an issue with the host version — live reports are how rows turn into ✅.
+**What "supported" means here:** the adapter passes the shared acceptance suite — state injection, tool gating, and commands exercised against the host's *documented* API (mocked plugin context or real hook payloads), plus a bundle-load check. It does **not** mean the adapter has been run inside every real host yet — only Kimi Code has been live-tested so far. Hosts evolve and documented APIs drift.
+
+**Field reports — success counts double.** Installed one of the ⏳ adapters? Tell us how it went — *especially* if everything just worked. A one-line "works on Codex 0.117 / macOS" is exactly what turns ⏳ into ✅, and silence is the only bad report. And the adapters are yours to change at install: retune the config, swap personas, rewrite hook paths, patch the plugin code — they're thin on purpose (MIT). If you had to modify something to make it work, that diff **is** the report we want most: paste it into a [live report issue](https://github.com/Glukmann/drunk-llm/issues/new?template=live-report.md) with your host and version.
 
 Every supported adapter passes the same acceptance: the `[DRUNK:]` block reaches the context after a pour, the tool gate blocks at stupor, and the shared `core/` stays untouched. One `node build/build.mjs` builds every bundle into `dist/`.
 

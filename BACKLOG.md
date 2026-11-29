@@ -4,19 +4,18 @@ Living roadmap. Ordered by priority. Each item: why (evidence), scope, acceptanc
 Owner directive 2026-11-29: **OpenClaw adapter first** (test on the owner's own assistant),
 then the remaining agent systems.
 
-## B1 — OpenClaw adapter (NEXT)
+## B1 — OpenClaw adapter (DONE 2026-11-29)
 
 **Why:** owner's primary assistant runs on OpenClaw; the plugin model was designed portable
 (core + thin adapter), this is the first proof of portability.
-**Scope:**
-- Spike: research OpenClaw's extension points (hook/event API, system-prompt injection, custom
-  commands, tool-permission model). Document findings in `docs/adapters/openclaw.md`.
-- Build `adapters/openclaw/` mirroring `adapters/kimi-code/`: state injection on every user
-  message, tool gating at heavy stages, `/drink:*` command equivalents, same `core/` engine and
-  personas (no fork — shared core is the whole point).
-- Bundle via `build/build.mjs` (add openclaw target alongside kimi-code).
-**Acceptance:** plugin installs in OpenClaw; `[DRUNK:]` block visible in context after
-`/drink:shot`; tool gate blocks Bash at stupor; evals matrix reruns green.
+**Landed:** `adapters/openclaw/` — native in-process plugin against OpenClaw 2026.11.3
+(API surface verified on the installed runtime): `before_prompt_build` → `appendSystemContext`
+injection on user turns, `before_tool_call` gating with Kimi→OpenClaw tool-name mapping,
+one `/drink` command (shot/status/sober/council/bar), council via `enqueueNextTurnInjection`
++ `continueAgent`. Shared `core/` untouched. Build target `dist/openclaw/`, 16 adapter tests
++ bundle test, spec in `docs/adapters/openclaw.md`.
+**Remaining acceptance:** live check on the owner's assistant — `[DRUNK:]` block visible after
+`/drink shot`, gate blocks `exec` at stupor.
 
 ## B2 — Smart bartender (task-aware dosing)
 

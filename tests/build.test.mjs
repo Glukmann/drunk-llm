@@ -13,7 +13,8 @@ test('build assembles a self-contained installable bundle', () => {
   const out = mkdtempSync(join(tmpdir(), 'drunk-dist-'));
   const build = run([join(ROOT, 'build', 'build.mjs'), '--out', out]);
   assert.equal(build.status, 0, build.stderr);
-  assert.match(build.stdout, /Install: \/plugins install /);
+  assert.match(build.stdout, /Kimi Code: \/plugins install /);
+  assert.match(build.stdout, /OpenClaw: {2}openclaw plugins install --link /);
 
   const bundle = join(out, 'kimi-code');
   const manifest = JSON.parse(readFileSync(join(bundle, 'kimi.plugin.json'), 'utf8'));
@@ -35,6 +36,24 @@ test('build assembles a self-contained installable bundle', () => {
   const drunkInject = run([engine, 'hook', 'inject'], { env, input: '{}' });
   assert.match(drunkInject.stdout, /^\[DRUNK: /);
   assert.match(drunkInject.stdout, /stage: euphoria/);
+});
+
+test('build assembles a self-contained openclaw bundle', () => {
+  const out = mkdtempSync(join(tmpdir(), 'drunk-dist-'));
+  const build = run([join(ROOT, 'build', 'build.mjs'), '--out', out]);
+  assert.equal(build.status, 0, build.stderr);
+
+  const bundle = join(out, 'openclaw');
+  const manifest = JSON.parse(readFileSync(join(bundle, 'openclaw.plugin.json'), 'utf8'));
+  assert.equal(manifest.id, 'drunk-llm');
+  assert.ok(manifest.commandAliases.some((a) => a.name === 'drink'));
+
+  const pkg = JSON.parse(readFileSync(join(bundle, 'package.json'), 'utf8'));
+  assert.ok(pkg.openclaw.extensions.includes('./index.mjs'));
+
+  assert.ok(existsSync(join(bundle, 'index.mjs')), 'plugin entry inside bundle');
+  assert.ok(existsSync(join(bundle, 'core', 'engine', 'drink.mjs')), 'engine inside bundle');
+  assert.ok(existsSync(join(bundle, 'core', 'personas', 'euphoria.md')), 'personas inside bundle');
 });
 
 test('README exists with install, safety and license lines', () => {

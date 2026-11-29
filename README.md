@@ -5,10 +5,12 @@ Give your AI agent a drink.
 drunk-llm is a behavior-modulation layer that simulates alcohol intoxication in LLM agents — for creative work, bolder discussions, and better ideas through contrast. It is built as a portable core plus thin adapters for agent CLIs (Kimi Code first), and it works in three layers:
 
 - **State engine** (`core/`) — a zero-dependency Node script that tracks your "shots" over real time (they metabolize away), resolves one of 8 intoxication stages with the biphasic curve, tolerance and the morning-after hangxiety, and renders the persona for the moment.
-- **Agent adapter** (`adapters/kimi-code/`) — a Kimi Code plugin: a hook injects the current state into the context on every message, a second hook gates tool use at the heavy stages (motor impairment is real), plus slash commands and per-stage personas.
+- **Agent adapters** — thin per-host layers over the core: `adapters/kimi-code/` (a Kimi Code plugin: a hook injects the current state into the context on every message, a second hook gates tool use at the heavy stages, plus slash commands) and `adapters/openclaw/` (a native OpenClaw plugin doing the same in-process via the Plugin SDK — see `docs/adapters/openclaw.md`).
 - **Sampling proxy** (`proxy/`) — an optional localhost proxy that plays with the decoding weights themselves: per-stage temperature/top-p/min-p, so the "drunkenness" is also real sampling randomness, not only a persona. See `docs/proxy-setup.md`.
 
 Everything is imitation at the behavior level: no bypass instructions anywhere, the model's safety policy is untouched at every stage.
+
+**Does it actually help? Yes — in a narrow band.** Our open experiment ([EXPERIMENT.md](EXPERIMENT.md)) shows +40% idea fluency and +54% originality at ~0.6‰ (euphoria, ~2 shots) vs sober, with zero accuracy loss — and an honest null result where the effect isn't. Raw data included; re-score it yourself.
 
 ## Install (Kimi Code)
 
@@ -21,7 +23,19 @@ node build/build.mjs
 
 State lives in `~/.drunk-llm/` — one shared "organism" across all projects (`DRUNK_LLM_HOME` overrides). A fresh session is always a clean slate.
 
+## Install (OpenClaw)
+
+```bash
+node build/build.mjs
+openclaw plugins install --link <repo>/dist/openclaw --force
+openclaw plugins enable drunk-llm
+```
+
+Grant conversation access in `openclaw.json` (`plugins.entries.drunk-llm.hooks.allowConversationAccess: true`), then pour with `/drink shot`. Full details: `docs/adapters/openclaw.md`.
+
 ## Commands
+
+Kimi Code spelling below; in OpenClaw the same orders go through one command: `/drink shot`, `/drink status`, `/drink sober`, `/drink council <idea>`, `/drink` for the menu.
 
 | Command | What it does |
 |---|---|

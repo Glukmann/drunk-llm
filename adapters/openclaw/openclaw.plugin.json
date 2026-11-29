@@ -1,0 +1,28 @@
+{
+  "id": "drunk-llm",
+  "name": "Drunk LLM",
+  "description": "Intoxication-stage behavior modifier: 8 stages, personas, tool gating, and the double council",
+  "categories": ["other"],
+  "activation": { "onStartup": true },
+  "commandAliases": [
+    { "name": "drink", "kind": "runtime-slash" }
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "home": {
+        "type": "string",
+        "description": "State directory (default: ~/.drunk-llm, shared with the CLI and other adapters)"
+      },
+      "inject": {
+        "type": "boolean",
+        "description": "Inject the current state into the prompt on every user turn (default: true)"
+      },
+      "gateTools": {
+        "type": "boolean",
+        "description": "Gate tools at the heavy stages (default: true)"
+      }
+    }
+  }
+}

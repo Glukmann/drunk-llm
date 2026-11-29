@@ -13,8 +13,9 @@ test('build assembles a self-contained installable bundle', () => {
   const out = mkdtempSync(join(tmpdir(), 'drunk-dist-'));
   const build = run([join(ROOT, 'build', 'build.mjs'), '--out', out]);
   assert.equal(build.status, 0, build.stderr);
-  assert.match(build.stdout, /Kimi Code: \/plugins install /);
-  assert.match(build.stdout, /OpenClaw: {2}openclaw plugins install --link /);
+  assert.match(build.stdout, /Kimi Code: {2,}\/plugins install /);
+  assert.match(build.stdout, /OpenClaw: {2,}openclaw plugins install --link /);
+  assert.match(build.stdout, /Claude Code: claude --plugin-dir /);
 
   const bundle = join(out, 'kimi-code');
   const manifest = JSON.parse(readFileSync(join(bundle, 'kimi.plugin.json'), 'utf8'));

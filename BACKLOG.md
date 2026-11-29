@@ -13,7 +13,7 @@ then the remaining agent systems.
 injection on user turns, `before_tool_call` gating with Kimi→OpenClaw tool-name mapping,
 one `/drink` command (shot/status/sober/council/bar), council via `enqueueNextTurnInjection`
 + `continueAgent`. Shared `core/` untouched. Build target `dist/openclaw/`, 16 adapter tests
-+ bundle test, spec in `docs/adapters/openclaw.md`.
++ bundle test, spec in `adapters/openclaw/README.md`.
 **Remaining acceptance:** live check on the owner's assistant — `[DRUNK:]` block visible after
 `/drink shot`, gate blocks `exec` at stupor.
 
@@ -72,13 +72,15 @@ contribution guide at `core/personas/README.md`. Both adapters resolve through t
 Acceptance check: regenerated iter2 eval prompts are byte-identical to the published data —
 the default pack is untouched. 8 new tests (152 total, green).
 
-## B13 — Multi-environment repo layout
+## B13 — Multi-environment repo layout (DONE 2026-11-29)
 
 **Why:** owner's plan — one public repo, every popular agent system covered.
-**Scope:** once B1/B5 land, restructure docs per adapter (`adapters/<system>/` each with its own
-README), a support matrix in the root README (system → install → status), shared `core/` and
-`evals/` stay single-source.
-**Acceptance:** support matrix current; every listed adapter passes its B1-style acceptance.
+**Landed:** every adapter carries its own README (`adapters/kimi-code/`, `adapters/openclaw/`
+— moved from `docs/adapters/`, `adapters/claude-code/`); root README opens with a support
+matrix (system → adapter → install → status) listing the three supported systems and the
+planned ones; shared `core/` and `evals/` remain single-source; one build emits every bundle.
+Acceptance: matrix current; each listed adapter has its B1-style checks in the test suite
+(159 green).
 
 ## B3 — Council v2: three-phase Greek council
 
@@ -99,10 +101,14 @@ keep the 0.6‰ peak (documented in CONTRIBUTING or evals/README).
 **Acceptance:** updated stages.json + tests; rerun matrix shows peak at euphoria; note in
 EXPERIMENT.md if numbers shift.
 
-## B5 — Remaining adapters (after OpenClaw proves the model)
+## B5 — Remaining adapters (Claude Code landed; Codex/Gemini next)
 
 Order by owner interest; each starts with an extension-point spike like B1:
-- Claude Code (hooks: UserPromptSubmit/PreToolUse — closest analog to Kimi Code)
+- ~~Claude Code~~ — DONE 2026-11-29: `.claude-plugin/plugin.json` (name `drink` → `/drink:*`),
+  `hooks/hooks.json` (SessionStart → new `hook session` intro, UserPromptSubmit → inject,
+  PreToolUse `Bash|Edit|Write` → gate); payload format is native to the engine (Kimi cloned
+  this API), zero translation; command set generated from the kimi adapter with
+  `CLAUDE_PLUGIN_ROOT`; install via `claude --plugin-dir dist/claude-code`
 - Codex CLI
 - Gemini CLI
 - OpenHands / Aider (research first — extension models differ)

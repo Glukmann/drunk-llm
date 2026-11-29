@@ -58,12 +58,41 @@ function buildOpenclaw() {
   return bundle;
 }
 
+function buildClaudeCode() {
+  const bundle = join(OUT, 'claude-code');
+  mkdirSync(bundle, { recursive: true });
+  cpSync(join(ROOT, 'adapters', 'claude-code'), bundle, { recursive: true });
+  copyCore(bundle);
+
+  const manifest = JSON.parse(readFileSync(join(bundle, '.claude-plugin', 'plugin.json'), 'utf8'));
+  check(manifest.name === 'drink', '.claude-plugin/plugin.json: name must be drink');
+  const hooks = JSON.parse(readFileSync(join(bundle, 'hooks', 'hooks.json'), 'utf8')).hooks ?? {};
+  for (const event of ['SessionStart', 'UserPromptSubmit', 'PreToolUse']) {
+    check(Array.isArray(hooks[event]) && hooks[event].length > 0, `hooks.json: missing ${event}`);
+  }
+  const serialized = JSON.stringify(hooks);
+  for (const needle of ['hook inject', 'hook gate', 'hook session', 'core/engine/drink.mjs']) {
+    check(serialized.includes(needle), `hooks.json: missing ${needle}`);
+  }
+  for (const f of readdirSync(join(bundle, 'commands'))) {
+    if (!f.endsWith('.md')) continue;
+    const text = readFileSync(join(bundle, 'commands', f), 'utf8');
+    check(text.includes('core/engine/drink.mjs'), `claude commands/${f}: no engine reference`);
+    check(text.includes('CLAUDE_PLUGIN_ROOT'), `claude commands/${f}: no CLAUDE_PLUGIN_ROOT`);
+  }
+  check(existsSync(join(bundle, 'system.md')), 'claude: system.md');
+  check(existsSync(join(bundle, 'skills', 'drunk', 'SKILL.md')), 'claude: skills/drunk/SKILL.md');
+  return bundle;
+}
+
 const kimi = buildKimiCode();
 const openclaw = buildOpenclaw();
+const claude = buildClaudeCode();
 
 if (missing.length) {
   console.error(`build: broken bundle, missing:\n - ${missing.join('\n - ')}`);
   process.exit(1);
 }
-console.log(`Kimi Code: /plugins install ${kimi}`);
-console.log(`OpenClaw:  openclaw plugins install --link ${openclaw} --force && openclaw plugins enable drunk-llm`);
+console.log(`Kimi Code:   /plugins install ${kimi}`);
+console.log(`OpenClaw:    openclaw plugins install --link ${openclaw} --force && openclaw plugins enable drunk-llm`);
+console.log(`Claude Code: claude --plugin-dir ${claude}`);

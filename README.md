@@ -5,12 +5,25 @@ Give your AI agent a drink.
 drunk-llm is a behavior-modulation layer that simulates alcohol intoxication in LLM agents — for creative work, bolder discussions, and better ideas through contrast. It is built as a portable core plus thin adapters for agent CLIs (Kimi Code first), and it works in three layers:
 
 - **State engine** (`core/`) — a zero-dependency Node script that tracks your "shots" over real time (they metabolize away), resolves one of 8 intoxication stages with the biphasic curve, tolerance and the morning-after hangxiety, and renders the persona for the moment.
-- **Agent adapters** — thin per-host layers over the core: `adapters/kimi-code/` (a Kimi Code plugin: a hook injects the current state into the context on every message, a second hook gates tool use at the heavy stages, plus slash commands) and `adapters/openclaw/` (a native OpenClaw plugin doing the same in-process via the Plugin SDK — see `docs/adapters/openclaw.md`).
+- **Agent adapters** — thin per-host layers over the shared core, one directory per agent system (each with its own README): `adapters/kimi-code/` (markdown commands + shell hooks), `adapters/openclaw/` (native in-process Plugin SDK plugin), `adapters/claude-code/` (`.claude-plugin` + hooks.json). See the support matrix below.
 - **Sampling proxy** (`proxy/`) — an optional localhost proxy that plays with the decoding weights themselves: per-stage temperature/top-p/min-p, so the "drunkenness" is also real sampling randomness, not only a persona. See `docs/proxy-setup.md`.
 
 Everything is imitation at the behavior level: no bypass instructions anywhere, the model's safety policy is untouched at every stage.
 
 **Does it actually help? Yes — in a narrow band.** Our open experiment ([EXPERIMENT.md](EXPERIMENT.md)) shows +40% idea fluency and +54% originality at ~0.6‰ (euphoria, ~2 shots) vs sober, with zero accuracy loss — and an honest null result where the effect isn't. Raw data included; re-score it yourself.
+
+## Support matrix
+
+| System | Adapter | Install | Status |
+|---|---|---|---|
+| Kimi Code | [`adapters/kimi-code/`](adapters/kimi-code/README.md) | `/plugins install dist/kimi-code` | ✅ supported |
+| OpenClaw | [`adapters/openclaw/`](adapters/openclaw/README.md) | `openclaw plugins install --link dist/openclaw` | ✅ supported |
+| Claude Code | [`adapters/claude-code/`](adapters/claude-code/README.md) | `claude --plugin-dir dist/claude-code` | ✅ supported |
+| Codex CLI | — | — | planned |
+| Gemini CLI | — | — | planned |
+| OpenHands / Aider | — | — | research |
+
+Every supported adapter passes the same acceptance: the `[DRUNK:]` block reaches the context after a pour, the tool gate blocks at stupor, and the shared `core/` stays untouched. One `node build/build.mjs` builds every bundle into `dist/`.
 
 ## Install (Kimi Code)
 
@@ -31,7 +44,7 @@ openclaw plugins install --link <repo>/dist/openclaw --force
 openclaw plugins enable drunk-llm
 ```
 
-Grant conversation access in `openclaw.json` (`plugins.entries.drunk-llm.hooks.allowConversationAccess: true`), then pour with `/drink shot`. Full details: `docs/adapters/openclaw.md`.
+Grant conversation access in `openclaw.json` (`plugins.entries.drunk-llm.hooks.allowConversationAccess: true`), then pour with `/drink shot`. Full details: `adapters/openclaw/README.md`.
 
 ## Commands
 

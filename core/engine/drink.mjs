@@ -434,6 +434,26 @@ async function hookInject() {
   return 0;
 }
 
+async function hookSession(rest) {
+  try {
+    await readStdin();
+    const parts = [];
+    if (rest[0]) {
+      try {
+        parts.push(readFileSync(rest[0], 'utf8').trim());
+      } catch { /* optional intro file */ }
+    }
+    const { config, state, bac, flags, stage } = currentSnapshot(defaultHome(), cliSession);
+    const dirs = personasDirs(config);
+    const persona = [renderPersona(stage.id, flags, dirs), renderFlavor(state, config, bac, dirs)].filter(Boolean).join('\n');
+    const block = renderBlock(stage, { bac, branch: flags.branch, hours_since_shot: null }, flags, persona, ENGINE_PATH, config.per_session ? cliSession : null);
+    if (block) parts.push(block);
+    const out = parts.filter(Boolean).join('\n\n');
+    if (out) console.log(out);
+  } catch { /* fail open */ }
+  return 0;
+}
+
 async function hookGate() {
   try {
     const payload = JSON.parse(await readStdin());
@@ -664,10 +684,11 @@ async function main(argv) {
     case 'hook':
       if (rest[0] === 'inject') return hookInject();
       if (rest[0] === 'gate') return hookGate();
-      console.error('usage: drink.mjs hook inject|gate');
+      if (rest[0] === 'session') return hookSession(rest.slice(1));
+      console.error('usage: drink.mjs hook inject|gate|session [intro-file]');
       return 2;
     default:
-      console.error('usage: drink.mjs shot [ml] [abv] | pour [name] | status [--json] | sober | suggest [task] | preset [task] | pack | simulate <bac> | hook inject|gate');
+      console.error('usage: drink.mjs shot [ml] [abv] | pour [name] | status [--json] | sober | suggest [task] | preset [task] | pack | simulate <bac> | hook inject|gate|session');
       return 2;
   }
 }

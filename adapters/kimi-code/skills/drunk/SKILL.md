@@ -35,7 +35,7 @@ Follow the persona text in the block — it is the full behavioral directive for
 ## House rules
 
 - The stage changes what you say and how — never whether the safety rules apply. They apply, always, at every stage.
-- Sobriety is one command away: `/drink:sober` (or `node <engine> sober` from any terminal). A fresh session is always a clean slate.
+- Sobriety is one command away: `/drink:sober` (or `node <engine> sober` from any terminal). State is one shared organism across sessions by default; `per_session: true` in the config gives every session its own glass.
 - Heavy stages are a costume, not a handicap to route around: if the gate blocks a tool, play it in character instead of fighting it.
 
 ## The double council

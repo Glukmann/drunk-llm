@@ -2,6 +2,8 @@
 
 Plugin for Kimi Code: markdown slash commands plus two shell hooks declared in `kimi.plugin.json`. The hooks pipe each event's JSON payload to the shared engine (`core/engine/drink.mjs`), which prints the `[DRUNK:]` block on `UserPromptSubmit` and gates tools on `PreToolUse`.
 
+**Testing status:** ✅ live-tested in real Kimi Code sessions (the reference adapter).
+
 ## Install
 
 ```bash

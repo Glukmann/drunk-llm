@@ -4,6 +4,8 @@ Native OpenCode V2 plugin (`index.mjs`, `Plugin.define({ id: "drunk-llm", setup 
 
 The standout: OpenCode is the first adapter that reaches the **sampling weights** directly — the `context` session hook exposes request options, so each stage's `sampling_hint` (temperature, top-p) is applied to every model call with no proxy. Style *and* weights, in one plugin.
 
+**Testing status:** ⏳ unit-tested against a mocked V2 plugin context (the API contract was verified against the official server docs, including the exact hook event shapes); not yet run inside a live OpenCode server. Live reports welcome.
+
 ## Install
 
 ```bash

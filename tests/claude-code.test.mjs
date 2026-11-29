@@ -94,3 +94,17 @@ test('root README carries a current support matrix', () => {
   assert.ok(existsSync(join(ROOT, 'adapters', 'openclaw', 'README.md')), 'openclaw adapter README');
   assert.ok(existsSync(join(ROOT, 'adapters', 'kimi-code', 'README.md')), 'kimi adapter README');
 });
+
+test('the matrix is honest about live-testing coverage', () => {
+  const text = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  assert.match(text, /\| Live-tested \|/, 'the live-tested column exists');
+  assert.match(text, /Kimi Code \|.*✅ real session/, 'only Kimi Code is live-tested');
+  for (const row of ['OpenClaw', 'Claude Code', 'OpenCode', 'Codex CLI']) {
+    assert.match(text, new RegExp(`\\| ${row} \\|.*⏳`), `${row} is marked as not live-tested`);
+  }
+  assert.match(text, /does \*\*not\*\* mean the adapter has been run inside every real host/i);
+  for (const adapter of ['kimi-code', 'openclaw', 'claude-code', 'opencode', 'codex']) {
+    const readme = readFileSync(join(ROOT, 'adapters', adapter, 'README.md'), 'utf8');
+    assert.match(readme, /\*\*Testing status:\*\*/, `${adapter} README carries a testing status line`);
+  }
+});

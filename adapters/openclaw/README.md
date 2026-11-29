@@ -4,6 +4,8 @@ Native OpenClaw plugin (`adapters/openclaw/`, bundled to `dist/openclaw/`). Unli
 
 Built and verified against **OpenClaw 2026.11.3** (API surface confirmed against the installed runtime, not only the docs).
 
+**Testing status:** ⏳ unit-tested against a mocked Plugin SDK; the API surface was verified on an installed runtime, but the plugin has not yet run on a live gateway. Live reports welcome.
+
 ## How it maps
 
 | Feature | Mechanism |

@@ -2,6 +2,8 @@
 
 Codex CLI (v0.114+, the `codex_hooks` line) speaks Claude-Code-style lifecycle hooks from `.codex/hooks.json` — events at the file root, same stdin payloads (`session_id`, `tool_name`, `tool_input`). The engine already talks that protocol; the one Codex-specific piece is the **JSON decision gate**: PreToolUse blocks via `{"decision": "block", "reason": ...}` on stdout, which the engine emits from `hook gate-codex`.
 
+**Testing status:** ⏳ unit-tested at the payload level (JSON decision protocol, hook config shape); not yet run inside a live Codex CLI session. Live reports welcome.
+
 ## Install (profile-wide, recommended)
 
 ```bash

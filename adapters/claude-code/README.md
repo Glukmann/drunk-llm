@@ -2,6 +2,8 @@
 
 Plugin for Claude Code (`.claude-plugin/plugin.json` + `hooks/hooks.json`). Claude Code's hook API is the one the engine protocol was modeled on, so the payloads (`session_id`, `prompt`, `tool_name`, `tool_input`) flow straight into the shared engine with no translation.
 
+**Testing status:** ⏳ unit-tested against documented hook payloads and real engine round-trips; not yet run inside a live Claude Code session. Live reports welcome.
+
 ## Install
 
 ```bash

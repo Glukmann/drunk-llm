@@ -87,10 +87,10 @@ test('the hook payloads Claude Code sends are the ones the engine parses', () =>
 test('root README carries a current support matrix', () => {
   const text = readFileSync(join(ROOT, 'README.md'), 'utf8');
   assert.match(text, /## Support matrix/);
-  for (const row of ['Kimi Code', 'OpenClaw', 'Claude Code']) {
+  for (const row of ['Kimi Code', 'OpenClaw', 'Claude Code', 'OpenCode', 'Codex CLI']) {
     assert.match(text, new RegExp(`\\| ${row} \\|.*✅ supported`), row);
   }
-  assert.match(text, /Codex CLI.*planned/);
+  assert.match(text, /Gemini CLI.*planned/);
   assert.ok(existsSync(join(ROOT, 'adapters', 'openclaw', 'README.md')), 'openclaw adapter README');
   assert.ok(existsSync(join(ROOT, 'adapters', 'kimi-code', 'README.md')), 'kimi adapter README');
 });

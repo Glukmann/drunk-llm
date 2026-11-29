@@ -102,10 +102,37 @@ function buildOpencode() {
   return bundle;
 }
 
+function buildCodex() {
+  const bundle = join(OUT, 'codex');
+  mkdirSync(bundle, { recursive: true });
+  cpSync(join(ROOT, 'adapters', 'codex'), bundle, { recursive: true });
+  cpSync(join(ROOT, 'core'), join(bundle, 'hooks', 'drunk-llm'), { recursive: true });
+
+  const hooks = JSON.parse(readFileSync(join(bundle, 'hooks.json'), 'utf8'));
+  check(!('hooks' in hooks), 'codex hooks.json: events live at the root, no "hooks" wrapper');
+  for (const event of ['SessionStart', 'UserPromptSubmit', 'PreToolUse']) {
+    check(Array.isArray(hooks[event]) && hooks[event].length > 0, `codex hooks.json: missing ${event}`);
+  }
+  const serialized = JSON.stringify(hooks);
+  for (const needle of ['hook inject', 'hook gate-codex', 'hook session', '$HOME/.codex/hooks/drunk-llm/engine/drink.mjs']) {
+    check(serialized.includes(needle), `codex hooks.json: missing ${needle}`);
+  }
+  check(existsSync(join(bundle, 'hooks', 'drunk-llm', 'engine', 'drink.mjs')), 'codex: engine in hooks/drunk-llm');
+  check(existsSync(join(bundle, 'hooks', 'drunk-llm', 'system.md')), 'codex: system.md in hooks/drunk-llm');
+  check(existsSync(join(bundle, 'hooks', 'drunk-llm', 'personas')), 'codex: personas in hooks/drunk-llm');
+  for (const f of readdirSync(join(bundle, 'prompts'))) {
+    if (!f.endsWith('.md')) continue;
+    const text = readFileSync(join(bundle, 'prompts', f), 'utf8');
+    check(text.includes('$HOME/.codex/hooks/drunk-llm/engine/drink.mjs'), `codex prompts/${f}: no engine path`);
+  }
+  return bundle;
+}
+
 const kimi = buildKimiCode();
 const openclaw = buildOpenclaw();
 const claude = buildClaudeCode();
 const opencode = buildOpencode();
+const codex = buildCodex();
 
 if (missing.length) {
   console.error(`build: broken bundle, missing:\n - ${missing.join('\n - ')}`);
@@ -115,3 +142,4 @@ console.log(`Kimi Code:   /plugins install ${kimi}`);
 console.log(`OpenClaw:    openclaw plugins install --link ${openclaw} --force && openclaw plugins enable drunk-llm`);
 console.log(`Claude Code: claude --plugin-dir ${claude}`);
 console.log(`OpenCode:    add to opencode.json(c): { "plugins": ["${opencode}"] }`);
+console.log(`Codex CLI:   cp -R ${codex}/hooks/drunk-llm ~/.codex/hooks/ && cp ${codex}/hooks.json ~/.codex/hooks.json`);

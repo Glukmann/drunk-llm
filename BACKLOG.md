@@ -115,7 +115,13 @@ Order by owner interest; each starts with an extension-point spike like B1:
   native weight-level drunkenness, no proxy**); `ctx.tool.hook("execute.before")` gates by
   throwing in-character errors; `ctx.command.transform` registers `/drink` with in-process
   subcommands; per-session via the hook's `sessionID`; install as a directory plugin entry
-- Codex CLI — hooks (Stop, PreToolUse relay); spike the hook payload format
+- ~~Codex CLI~~ — DONE 2026-11-29: Claude-style lifecycle hooks in `.codex/hooks.json`
+  (events at the root, no wrapper; v0.114+, `codex_hooks`). Engine gained `hook gate-codex`
+  speaking the JSON decision protocol (`{"decision":"block","reason"}` on stdout) off a shared
+  `gateVerdict`; SessionStart/UserPromptSubmit reuse `hook session`/`hook inject` unchanged.
+  Bundle installs profile-wide into `~/.codex/` (hooks + engine copy + optional prompts).
+  Known upstream gap documented: PreToolUse does not fire for apply_patch (openai/codex#17794),
+  so the gate covers Bash only
 - Gemini CLI — extensions (gemini-extension.json: commands/MCP/context) + settings hooks;
   bonus: the adapter nearly covers Qwen Code (a Gemini CLI fork) for free
 - Cursor (cursor-agent CLI + hooks beta) / Antigravity — research first

@@ -1,0 +1,36 @@
+{
+  "SessionStart": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node \"$HOME/.codex/hooks/drunk-llm/engine/drink.mjs\" hook session \"$HOME/.codex/hooks/drunk-llm/system.md\"",
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "UserPromptSubmit": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node \"$HOME/.codex/hooks/drunk-llm/engine/drink.mjs\" hook inject",
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "PreToolUse": [
+    {
+      "matcher": "Bash|Edit|Write",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node \"$HOME/.codex/hooks/drunk-llm/engine/drink.mjs\" hook gate-codex",
+          "timeout": 5
+        }
+      ]
+    }
+  ]
+}

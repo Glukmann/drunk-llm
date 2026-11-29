@@ -20,7 +20,7 @@ Everything is imitation at the behavior level: no bypass instructions anywhere, 
 | OpenClaw | [`adapters/openclaw/`](adapters/openclaw/README.md) | `openclaw plugins install --link dist/openclaw` | ✅ supported |
 | Claude Code | [`adapters/claude-code/`](adapters/claude-code/README.md) | `claude --plugin-dir dist/claude-code` | ✅ supported |
 | OpenCode | [`adapters/opencode/`](adapters/opencode/README.md) | `"plugins": ["<repo>/dist/opencode"]` in `opencode.jsonc` | ✅ supported (+ native sampling) |
-| Codex CLI | — | — | planned |
+| Codex CLI | [`adapters/codex/`](adapters/codex/README.md) | copy `dist/codex` into `~/.codex/` | ✅ supported (gate covers Bash; upstream hooks skip apply_patch) |
 | Gemini CLI | — | — | planned |
 | OpenHands / Aider | — | — | research |
 

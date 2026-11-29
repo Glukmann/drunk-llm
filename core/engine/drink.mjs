@@ -454,29 +454,54 @@ async function hookSession(rest) {
   return 0;
 }
 
+// Shared gate decision for all PreToolUse-style hooks. Returns
+// { allow: true, note? } or { allow: false, reason }.
+function gateVerdict(payload, stage, sessionArg) {
+  const policy = stage.tool_policy;
+  if (policy === 'allow') return { allow: true };
+  if (policy === 'warn') {
+    return { allow: true, note: `[DRUNK] stage ${stage.id}: motor skills shaky — tools allowed, aim carefully` };
+  }
+  if (policy === 'block_all') {
+    return { allow: false, reason: `[DRUNK] stage ${stage.id}: unresponsive — no tools. The user can revive the session from a terminal: node "${ENGINE_PATH}"${sessionArg} sober` };
+  }
+  const tool = payload?.tool_name ?? '';
+  if (Array.isArray(policy.block) && policy.block.includes(tool)) {
+    const command = payload?.tool_input?.command ?? '';
+    if (policy.except_substring && command.includes(policy.except_substring)) return { allow: true };
+    return { allow: false, reason: `[DRUNK] stage ${stage.id}: too drunk to type straight — ${tool} is off-limits. Sober up first: node "${ENGINE_PATH}"${sessionArg} sober` };
+  }
+  return { allow: true };
+}
+
 async function hookGate() {
   try {
     const payload = JSON.parse(await readStdin());
     const session = payload?.session_id ?? cliSession;
     const { config, stage } = currentSnapshot(defaultHome(), session);
     const sessionArg = config.per_session && session ? ` --session "${session}"` : '';
-    const policy = stage.tool_policy;
-    if (policy === 'allow') return 0;
-    if (policy === 'warn') {
-      console.log(`[DRUNK] stage ${stage.id}: motor skills shaky — tools allowed, aim carefully`);
-      return 0;
-    }
-    if (policy === 'block_all') {
-      console.error(`[DRUNK] stage ${stage.id}: unresponsive — no tools. The user can revive the session from a terminal: node "${ENGINE_PATH}"${sessionArg} sober`);
+    const verdict = gateVerdict(payload, stage, sessionArg);
+    if (verdict.note) console.log(verdict.note);
+    if (!verdict.allow) {
+      console.error(verdict.reason);
       return 2;
     }
-    const tool = payload?.tool_name ?? '';
-    if (Array.isArray(policy.block) && policy.block.includes(tool)) {
-      const command = payload?.tool_input?.command ?? '';
-      if (policy.except_substring && command.includes(policy.except_substring)) return 0;
-      console.error(`[DRUNK] stage ${stage.id}: too drunk to type straight — ${tool} is off-limits. Sober up first: node "${ENGINE_PATH}"${sessionArg} sober`);
-      return 2;
-    }
+    return 0;
+  } catch {
+    return 0; // fail open
+  }
+}
+
+// Codex PreToolUse speaks the JSON decision protocol on stdout instead of
+// exit codes: { "decision": "block", "reason": "..." }.
+async function hookGateCodex() {
+  try {
+    const payload = JSON.parse(await readStdin());
+    const session = payload?.session_id ?? cliSession;
+    const { config, stage } = currentSnapshot(defaultHome(), session);
+    const sessionArg = config.per_session && session ? ` --session "${session}"` : '';
+    const verdict = gateVerdict(payload, stage, sessionArg);
+    if (!verdict.allow) console.log(JSON.stringify({ decision: 'block', reason: verdict.reason }));
     return 0;
   } catch {
     return 0; // fail open
@@ -684,8 +709,9 @@ async function main(argv) {
     case 'hook':
       if (rest[0] === 'inject') return hookInject();
       if (rest[0] === 'gate') return hookGate();
+      if (rest[0] === 'gate-codex') return hookGateCodex();
       if (rest[0] === 'session') return hookSession(rest.slice(1));
-      console.error('usage: drink.mjs hook inject|gate|session [intro-file]');
+      console.error('usage: drink.mjs hook inject|gate|gate-codex|session [intro-file]');
       return 2;
     default:
       console.error('usage: drink.mjs shot [ml] [abv] | pour [name] | status [--json] | sober | suggest [task] | preset [task] | pack | simulate <bac> | hook inject|gate|session');

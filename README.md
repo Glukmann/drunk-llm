@@ -1,0 +1,69 @@
+# drunk-llm
+
+Give your AI agent a drink.
+
+drunk-llm is a behavior-modulation layer that simulates alcohol intoxication in LLM agents — for creative work, bolder discussions, and better ideas through contrast. It is built as a portable core plus thin adapters for agent CLIs (Kimi Code first), and it works in three layers:
+
+- **State engine** (`core/`) — a zero-dependency Node script that tracks your "shots" over real time (they metabolize away), resolves one of 8 intoxication stages with the biphasic curve, tolerance and the morning-after hangxiety, and renders the persona for the moment.
+- **Agent adapter** (`adapters/kimi-code/`) — a Kimi Code plugin: a hook injects the current state into the context on every message, a second hook gates tool use at the heavy stages (motor impairment is real), plus slash commands and per-stage personas.
+- **Sampling proxy** (`proxy/`) — an optional localhost proxy that plays with the decoding weights themselves: per-stage temperature/top-p/min-p, so the "drunkenness" is also real sampling randomness, not only a persona. See `docs/proxy-setup.md`.
+
+Everything is imitation at the behavior level: no bypass instructions anywhere, the model's safety policy is untouched at every stage.
+
+## Install (Kimi Code)
+
+```bash
+node build/build.mjs
+# then, inside Kimi Code:
+/plugins install <path printed by the build>
+/reload
+```
+
+State lives in `~/.drunk-llm/` — one shared "organism" across all projects (`DRUNK_LLM_HOME` overrides). A fresh session is always a clean slate.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/drink:shot [ml abv]` | Pour a shot (default 40 ml at 40% → +0.3‰) |
+| `/drink:bac` | Instrument panel: BAC, stage, branch, hangxiety, tolerance |
+| `/drink:bar` | The menu and tonight's state |
+| `/drink:sober` | Instant clean slate |
+| `/drink:council <idea>` | The double council — see below |
+
+The agent may also pour itself a shot — the state block shows it the `self-serve` command. Whether to drink is its call, in character.
+
+## The stages
+
+| BAC ‰ | Stage | Behavior |
+|---|---|---|
+| 0.0 | sober | Normal operation, no injection |
+| 0.1–0.5 | subclinical | Warmer, slightly more talkative, precision intact |
+| 0.3–1.2 | euphoria | **The productive zone** — confident, playful, decisive, zero hedging, bold ideas |
+| 0.9–2.5 | excitement | Louder and bigger; confidence outruns accuracy |
+| 1.8–3.0 | confusion | Fog, typos, lost threads; tools get "shaky" |
+| 2.5–4.0 | stupor | Fragments; Bash/Edit/Write blocked (except the bottle) |
+| 3.5–5.0 | coma | Asleep; everything blocked; revive from a terminal |
+| >5.0 | overdose | Flatline; only `sober` brings it back |
+
+Ranges overlap — the highest matching stage wins. The rising branch (~45 min after a shot) is euphoric; the falling branch is gloomier. Shots older than a day build tolerance (thresholds ×(1 + 0.05 × shots), cap ×2). A hard night (peak ≥ 1.0‰) earns you a hangxiety modifier the next morning.
+
+## The double council
+
+The Persian custom, via Herodotus: nothing is decided unless it survives both a drunk and a sober hearing. `/drink:council <idea>` deliberates your idea in the current state, then again in the opposite one (tipsy ↔ sober, simulated without touching the drink log), and closes with a verdict table — `stands` / `falls` / `stands with amendments`. An idea worth keeping stands twice.
+
+## Config
+
+Defaults in `core/config.json`; override per-user in `~/.drunk-llm/config.json`: shot size and strength, metabolism rate, absorption window, tolerance curve, hangxiety thresholds, proxy port.
+
+## Disclaimer
+
+drunk-llm imitates the *style* of intoxication — confidence, boldness, degraded "motor skills" — for creative and discursive work. It does not alter the model, contains no jailbreak techniques, and never instructs the agent to bypass its safety policy. Drink responsibly; commit soberly.
+
+## Русское резюме
+
+drunk-llm — это «хмель» для ИИ-агентов: движок состояния (шоты, метаболизм, 8 стадий от трезвости до передоза), плагин для Kimi Code (инжекция состояния в каждое сообщение, гейтинг инструментов на тяжёлых стадиях, команды `/drink:*`) и опциональный прокси, играющий параметрами сэмплирования. Фирменный воркфлоу — «двойной совет» по Геродоту: идея обсуждается дважды, пьяно и трезво, и должна устоять оба раза. Никаких инструкций обхода безопасности — только стиль, уверенность и случайность. Чистая сессия — всегда трезвая.
+
+## License
+
+MIT — see `LICENSE`.

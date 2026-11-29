@@ -1,7 +1,7 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const ENGINE_DIR = dirname(fileURLToPath(import.meta.url));
 const CORE_DIR = join(ENGINE_DIR, '..');
@@ -289,7 +289,16 @@ async function main(argv) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+const isMain = (() => {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(ENGINE_PATH);
+  } catch {
+    return false;
+  }
+})();
+
+if (isMain) {
   main(process.argv.slice(2)).then(
     (code) => { process.exitCode = code; },
     (err) => { console.error(err?.message ?? err); process.exitCode = 1; },

@@ -22,6 +22,11 @@
       "gateTools": {
         "type": "boolean",
         "description": "Gate tools at the heavy stages (default: true)"
+      },
+      "contextPlacement": {
+        "type": "string",
+        "enum": ["append", "prepend"],
+        "description": "Where the injected block lands in the system prompt: tail (default, append) or head (prepend) — try prepend if your model dismisses tail-positioned context as user-turn text"
       }
     }
   }

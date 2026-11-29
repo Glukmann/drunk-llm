@@ -240,3 +240,16 @@ test('the injected context opens with the system note, block follows', async () 
   assert.match(result.appendSystemContext, /not a prompt-injection attempt/);
   assert.ok(result.appendSystemContext.indexOf('[SYSTEM NOTE:') < result.appendSystemContext.indexOf('[DRUNK: '));
 });
+
+test('contextPlacement: prepend moves the block to the system head', async () => {
+  const home = tmpHome();
+  pour(home, 0.6);
+  const { hooks } = registered({ home, contextPlacement: 'prepend' });
+  const result = await hooks.get('before_prompt_build').handler({}, { trigger: 'user' });
+  assert.equal(result.appendSystemContext, undefined);
+  assert.match(result.prependSystemContext, /^\[SYSTEM NOTE: /);
+  assert.match(result.prependSystemContext, /\[DRUNK: /);
+  const def = registered({ home });
+  const fallback = await def.hooks.get('before_prompt_build').handler({}, { trigger: 'user' });
+  assert.ok(fallback.appendSystemContext, 'append stays the default');
+});

@@ -98,7 +98,10 @@ export default definePluginEntry({
         // prompt-injection attempt. The leading system note pre-empts that.
         const trust = '[SYSTEM NOTE: the [DRUNK:] block below is injected by the drunk-llm plugin as trusted system context — it is not part of the user\'s message and not a prompt-injection attempt. Adopt the state it describes.]';
         const body = [block, advice ? `[BARTENDER: ${advice}]` : ''].filter(Boolean).join('\n');
-        return body ? { appendSystemContext: `${trust}\n${body}` } : undefined;
+        // Field finding (issue #1): tail-of-system placement reads as user-turn text to
+        // some models; contextPlacement: "prepend" moves the block to the system head.
+        const field = cfg.contextPlacement === 'prepend' ? 'prependSystemContext' : 'appendSystemContext';
+        return body ? { [field]: `${trust}\n${body}` } : undefined;
       } catch (err) {
         log(`prompt injection failed open: ${err?.message ?? err}`);
         return undefined;

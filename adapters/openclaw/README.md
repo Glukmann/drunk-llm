@@ -73,6 +73,21 @@ Under `plugins.entries.drunk-llm.config`:
 | `home` | `~/.drunk-llm` | State directory |
 | `inject` | `true` | Prompt injection on user turns |
 | `gateTools` | `true` | Tool gating at heavy stages |
+| `contextPlacement` | `append` | `append` = block at the system-prompt tail, `prepend` = at its head — see below |
+
+### If your model "doesn't get drunk" (placement experiment)
+
+Source-verified on 2026.11.x: both placement fields are concatenated into the **real system prompt** (`composeSystemPromptWithHookContext` — plain join, no wrappers); the embedded runner calls `setSystemPrompt` with the result. There is no code path that wraps the block in a user message. Yet a live field report (issue #1, deepseek-v4-flash) had the model insist the block "arrived inside the user message" and refuse the persona — while quoting the trust line verbatim.
+
+Three hypotheses, three probes:
+
+| Probe | How | What it proves |
+|---|---|---|
+| Raw payload | Start the Gateway with `--raw-stream --raw-stream-path /tmp/stream.jsonl`, pour, send a turn, inspect the jsonl: is `[DRUNK:` inside the `system` or the `user` message? | Placement bug vs model temperament — the decisive check |
+| Head placement | `openclaw config set plugins.entries.drunk-llm.config.contextPlacement prepend`, reload, re-ask | Tail-position skepticism (system-tail blurs into the conversation for some models) |
+| Second model / native channel | Same API path with a different model; or Telegram (native channel) | Model temperament vs surface-specific rendering |
+
+A paranoid model can reject *any* text it didn't expect; the trust line helps cooperative models, not adversarial ones. Report what the raw payload shows — that answer feeds everyone.
 
 Non-user triggers (cron, heartbeat, memory) never get the persona. `before_tool_call` needs no conversation grant; prompt injection additionally respects the host's `allowPromptModification` / `allowPromptInjection` policies.
 

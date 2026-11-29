@@ -8,6 +8,13 @@
   "hangxiety": { "peak_min": 1.0, "after_hours": 8, "bac_below": 0.2, "max_age_hours": 30 },
   "sweet_spots": { "ideation": 0.6, "discussion": 0.6, "coding": 0.3, "precision": 0.1 },
   "designated_driver": false,
+  "drinks": {
+    "shot": { "ml": 40, "abv": 40 },
+    "beer": { "ml": 500, "abv": 5, "flavor": "crisp" },
+    "wine": { "ml": 150, "abv": 12, "flavor": "mellow" },
+    "whiskey": { "ml": 45, "abv": 43, "flavor": "bold" },
+    "cocktail": { "ml": 200, "abv": [8, 20], "flavor": "wildcard" }
+  },
   "council_virtual_bac": 0.8,
   "proxy_enabled": false,
   "proxy_port": 8377,

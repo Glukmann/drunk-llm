@@ -28,15 +28,17 @@ bolder" past it — advisory only, no ceilings); `designated_driver` toggle sugg
 precision work; `drink.mjs suggest [task]` + `/drink suggest` with metabolism-aware wait hints;
 past-every-spot advisory on `shot`. 17 new tests (120 total, green).
 
-## B9 — Bar menu (drink types)
+## B9 — Bar menu (DONE 2026-11-29)
 
 **Why:** one "shot" is boring; different drinks = different curves and flavors, and the engine
 already supports ml/abv per shot.
-**Scope:** named drinks in config (beer 500ml/5%, wine 150ml/12%, shot 40ml/40%, cocktail with a
-randomized delta); optional persona flavor per drink family (wine = mellow, whiskey = bold,
-cocktail = wildcard) layered over the stage persona; `/drink:pour <name>`.
-**Acceptance:** drinks resolve to correct deltas via existing recordShot math; flavor line
-appears in the block; unknown drink name errors cleanly.
+**Landed:** `drinks` in config (shot / beer / wine / whiskey / cocktail with ranged 8–20% abv;
+partial override merges, `null` closes the tap); `listDrinks`/`resolveDrink` on the existing
+shot math (rng injectable for tests); `state.last_drink` carries the flavor while the drink is
+in you (plain shot washes it out, sober clears the line); flavor fragments in
+`core/personas/flavors/` (crisp/mellow/bold/wildcard) layered over the stage persona in both
+adapters; `drink.mjs pour [name]` + `/drink:pour` (Kimi) + `/drink pour` (OpenClaw); bartender
+advisory shared by shot and pour. 9 new tests (129 total, green).
 
 ## B10 — Session presets ("happy hour")
 

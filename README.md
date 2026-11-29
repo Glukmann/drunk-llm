@@ -40,6 +40,7 @@ Kimi Code spelling below; in OpenClaw the same orders go through one command: `/
 | Command | What it does |
 |---|---|
 | `/drink:shot [ml abv]` | Pour a shot (default 40 ml at 40% → +0.3‰) |
+| `/drink:pour [name]` | The named drinks — beer, wine, whiskey, cocktail; no name shows the menu |
 | `/drink:bac` | Instrument panel: BAC, stage, branch, hangxiety, tolerance |
 | `/drink:bar` | The menu and tonight's state |
 | `/drink:sober` | Instant clean slate |
@@ -62,6 +63,10 @@ The agent may also pour itself a shot — the state block shows it the `self-ser
 | >5.0 | overdose | Flatline; only `sober` brings it back |
 
 Ranges overlap — the highest matching stage wins. The rising branch (~45 min after a shot) is euphoric; the falling branch is gloomier. Shots older than a day build tolerance (thresholds ×(1 + 0.05 × shots), cap ×2). A hard night (peak ≥ 1.0‰) earns you a hangxiety modifier the next morning.
+
+## The bar menu
+
+One shot is boring. `config.json` `drinks` puts named drinks on tap, each resolving through the same shot math: **shot** 40 ml/40% (+0.30‰), **beer** 500 ml/5% (+0.47‰, crisp), **wine** 150 ml/12% (+0.34‰, mellow), **whiskey** 45 ml/43% (+0.36‰, bold), **cocktail** 200 ml at a randomized 8–20% (+0.30–0.75‰, wildcard). The flavor is a persona fragment layered over the stage persona while the drink is in you — wine mellows, whiskey emboldens, a cocktail follows the strangest thread. Fragments live in `core/personas/flavors/`; add your own drinks and flavors via `~/.drunk-llm/config.json` (partial overrides merge; `drinks: null` closes the tap).
 
 ## The smart bartender
 

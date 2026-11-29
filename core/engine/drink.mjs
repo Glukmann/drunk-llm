@@ -23,6 +23,9 @@ export function loadConfig(home = defaultHome()) {
       sweet_spots: Object.hasOwn(override, 'sweet_spots')
         ? (override.sweet_spots === null ? null : { ...defaults.sweet_spots, ...override.sweet_spots })
         : defaults.sweet_spots,
+      drinks: Object.hasOwn(override, 'drinks')
+        ? (override.drinks === null ? null : { ...defaults.drinks, ...override.drinks })
+        : defaults.drinks,
     };
   } catch {
     return defaults;
@@ -30,7 +33,7 @@ export function loadConfig(home = defaultHome()) {
 }
 
 export function freshState() {
-  return { bac: 0, updated_at: null, last_shot_at: null, peak: null, shots: [], sobered_at: null };
+  return { bac: 0, updated_at: null, last_shot_at: null, peak: null, shots: [], sobered_at: null, last_drink: null };
 }
 
 export function loadState(home = defaultHome()) {
@@ -55,7 +58,7 @@ function decayedBac(state, config, now) {
   return Math.max(0, state.bac - config.metabolism_per_hour * (dt / HOUR_MS));
 }
 
-export function recordShot(state, config, { ml, abv } = {}, now = Date.now()) {
+export function recordShot(state, config, { ml, abv, drink } = {}, now = Date.now()) {
   const mlv = ml ?? config.shot_default_ml;
   const abvv = abv ?? config.shot_default_abv;
   const delta = config.shot_default_delta * (mlv / config.shot_default_ml) * (abvv / config.shot_default_abv);
@@ -68,6 +71,7 @@ export function recordShot(state, config, { ml, abv } = {}, now = Date.now()) {
     last_shot_at: now,
     peak,
     shots: [...state.shots, { at: now, delta }],
+    last_drink: drink ? { name: drink.name, flavor: drink.flavor ?? null, at: now } : null,
   };
 }
 
@@ -210,6 +214,52 @@ export function maxSweetSpot(config) {
   return values.length ? Math.max(...values) : null;
 }
 
+export function pastSweetSpotAdvisory(config, bac) {
+  const ceiling = maxSweetSpot(config);
+  return ceiling !== null && bac > ceiling + SWEET_ZONE
+    ? 'bartender: past every measured sweet spot — fluency holds, choices get bolder'
+    : null;
+}
+
+function drinkDelta(config, ml, abv) {
+  return config.shot_default_delta * (ml / config.shot_default_ml) * (abv / config.shot_default_abv);
+}
+
+export function listDrinks(config) {
+  const drinks = config.drinks;
+  if (!drinks || typeof drinks !== 'object') return [];
+  const valid = [];
+  for (const [name, d] of Object.entries(drinks)) {
+    if (!d || !Number.isFinite(d.ml)) continue;
+    const range = Array.isArray(d.abv) ? d.abv : [d.abv, d.abv];
+    if (range.length !== 2 || !range.every((v) => Number.isFinite(v))) continue;
+    valid.push({
+      name,
+      ml: d.ml,
+      abv: d.abv,
+      flavor: d.flavor ?? null,
+      delta_min: drinkDelta(config, d.ml, range[0]),
+      delta_max: drinkDelta(config, d.ml, range[1]),
+    });
+  }
+  return valid;
+}
+
+export function resolveDrink(config, name, rng = Math.random) {
+  const found = listDrinks(config).find((d) => d.name === name);
+  if (!found) return null;
+  const abv = Array.isArray(found.abv)
+    ? Math.round((found.abv[0] + rng() * (found.abv[1] - found.abv[0])) * 10) / 10
+    : found.abv;
+  return { name: found.name, ml: found.ml, abv, flavor: found.flavor };
+}
+
+export function renderFlavor(state, config, bac, personasDir = join(CORE_DIR, 'personas')) {
+  const flavor = state?.last_drink?.flavor;
+  if (!flavor || !(bac > 0)) return '';
+  return readFragment(personasDir, join('flavors', `${flavor}.md`));
+}
+
 function readFragment(personasDir, file) {
   try {
     return readFileSync(join(personasDir, file), 'utf8').trim();
@@ -278,8 +328,8 @@ async function hookInject() {
       const payload = JSON.parse(raw);
       prompt = payload?.prompt ?? payload?.user_prompt ?? payload?.message ?? '';
     } catch { /* no payload — no task advice */ }
-    const { config, bac, flags, stage } = currentSnapshot(defaultHome());
-    const persona = renderPersona(stage.id, flags);
+    const { config, state, bac, flags, stage } = currentSnapshot(defaultHome());
+    const persona = [renderPersona(stage.id, flags), renderFlavor(state, config, bac)].filter(Boolean).join('\n');
     const block = renderBlock(stage, { bac, branch: flags.branch, hours_since_shot: null }, flags, persona, ENGINE_PATH);
     const advice = sweetSpotAdvice(prompt, bac, config);
     const out = [block, advice ? `[BARTENDER: ${advice}]` : ''].filter(Boolean).join('\n');
@@ -330,10 +380,45 @@ function cmdShot(rest) {
   const flags = computeFlags(state, config, Date.now());
   const stage = resolveStage(bac, loadStages(), flags.tolerance_mult);
   console.log(`poured: BAC ${Number(bac.toFixed(2))}‰ | stage: ${stage.id}`);
-  const ceiling = maxSweetSpot(config);
-  if (ceiling !== null && bac > ceiling + SWEET_ZONE) {
-    console.log('bartender: past every measured sweet spot — fluency holds, choices get bolder');
+  const advisory = pastSweetSpotAdvisory(config, bac);
+  if (advisory) console.log(advisory);
+  return 0;
+}
+
+function formatDrinkLine(d) {
+  const abv = Array.isArray(d.abv) ? `${d.abv[0]}–${d.abv[1]}%` : `${d.abv}%`;
+  const delta = d.delta_min === d.delta_max
+    ? `+${d.delta_min.toFixed(2)}‰`
+    : `+${d.delta_min.toFixed(2)}–${d.delta_max.toFixed(2)}‰`;
+  return `- ${d.name}: ${d.ml} ml at ${abv} → ${delta}${d.flavor ? ` (${d.flavor})` : ''}`;
+}
+
+function cmdPour(rest) {
+  const home = defaultHome();
+  const config = loadConfig(home);
+  const drinks = listDrinks(config);
+  const name = (rest[0] ?? '').toLowerCase();
+  if (!name) {
+    if (!drinks.length) {
+      console.log('nothing on tap (config.json: drinks)');
+      return 0;
+    }
+    console.log(['On tap:', ...drinks.map(formatDrinkLine)].join('\n'));
+    return 0;
   }
+  const drink = resolveDrink(config, name);
+  if (!drink) {
+    console.error(`unknown drink: ${name}. On tap: ${drinks.map((d) => d.name).join(', ') || '(nothing)'}`);
+    return 2;
+  }
+  const state = recordShot(loadState(home), config, { ml: drink.ml, abv: drink.abv, drink }, Date.now());
+  saveState(home, state);
+  const { bac } = computeBac(state, config, Date.now());
+  const flags = computeFlags(state, config, Date.now());
+  const stage = resolveStage(bac, loadStages(), flags.tolerance_mult);
+  console.log(`poured: ${drink.name} (${drink.ml} ml at ${drink.abv}%) → BAC ${Number(bac.toFixed(2))}‰ | stage: ${stage.id}`);
+  const advisory = pastSweetSpotAdvisory(config, bac);
+  if (advisory) console.log(advisory);
   return 0;
 }
 
@@ -415,6 +500,7 @@ async function main(argv) {
   const [cmd, ...rest] = argv;
   switch (cmd) {
     case 'shot': return cmdShot(rest);
+    case 'pour': return cmdPour(rest);
     case 'status': return cmdStatus(rest);
     case 'sober': return cmdSober();
     case 'suggest': return cmdSuggest(rest);
@@ -425,7 +511,7 @@ async function main(argv) {
       console.error('usage: drink.mjs hook inject|gate');
       return 2;
     default:
-      console.error('usage: drink.mjs shot [ml] [abv] | status [--json] | sober | suggest [task] | simulate <bac> | hook inject|gate');
+      console.error('usage: drink.mjs shot [ml] [abv] | pour [name] | status [--json] | sober | suggest [task] | simulate <bac> | hook inject|gate');
       return 2;
   }
 }

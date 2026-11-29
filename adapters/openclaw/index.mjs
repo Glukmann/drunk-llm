@@ -51,6 +51,7 @@ function barMenu(snap) {
     '',
     'On tap:',
     '- /drink shot [ml abv] — pour one (house default: 40 ml at 40% → +0.3‰)',
+    '- /drink pour [name] — the named drinks: beer, wine, whiskey, cocktail (each with its own flavor)',
     '- /drink status — the instrument panel',
     '- /drink suggest [task] — the smart bartender: measured sweet spots per task type',
     '- /drink sober — the clean slate',
@@ -90,7 +91,7 @@ export default definePluginEntry({
         if (cfg.inject === false) return undefined;
         if (ctx?.trigger && ctx.trigger !== 'user') return undefined;
         const snap = snapshot(home());
-        const persona = engine.renderPersona(snap.stage.id, snap.flags);
+        const persona = [engine.renderPersona(snap.stage.id, snap.flags), engine.renderFlavor(snap.state, snap.config, snap.bac)].filter(Boolean).join('\n');
         const block = engine.renderBlock(snap.stage, { bac: snap.bac, branch: snap.flags.branch, hours_since_shot: null }, snap.flags, persona, ENGINE_PATH);
         const prompt = event?.currentUserMessage ?? event?.prompt ?? '';
         const advice = engine.sweetSpotAdvice(prompt, snap.bac, snap.config);
@@ -143,6 +144,25 @@ export default definePluginEntry({
           engine.saveState(home(), state);
           const after = snapshot(home());
           return { text: `poured: BAC ${Number(after.bac.toFixed(2))}‰ | stage: ${after.stage.id}` };
+        }
+
+        if (sub === 'pour') {
+          const name = (tokens[1] ?? '').toLowerCase();
+          const drinks = engine.listDrinks(snap.config);
+          if (!name) {
+            return { text: drinks.length ? ['On tap:', ...drinks.map((d) => {
+              const abv = Array.isArray(d.abv) ? `${d.abv[0]}–${d.abv[1]}%` : `${d.abv}%`;
+              const delta = d.delta_min === d.delta_max ? `+${d.delta_min.toFixed(2)}‰` : `+${d.delta_min.toFixed(2)}–${d.delta_max.toFixed(2)}‰`;
+              return `- ${d.name}: ${d.ml} ml at ${abv} → ${delta}${d.flavor ? ` (${d.flavor})` : ''}`;
+            })].join('\n') : 'nothing on tap (config.json: drinks)' };
+          }
+          const drink = engine.resolveDrink(snap.config, name);
+          if (!drink) return { text: `unknown drink: ${name}. On tap: ${drinks.map((d) => d.name).join(', ') || '(nothing)'}` };
+          const state = engine.recordShot(engine.loadState(home()), snap.config, { ml: drink.ml, abv: drink.abv, drink }, Date.now());
+          engine.saveState(home(), state);
+          const after = snapshot(home());
+          const advisory = engine.pastSweetSpotAdvisory(after.config, after.bac);
+          return { text: [`poured: ${drink.name} (${drink.ml} ml at ${drink.abv}%) → BAC ${Number(after.bac.toFixed(2))}‰ | stage: ${after.stage.id}`, advisory].filter(Boolean).join('\n') };
         }
 
         if (sub === 'sober') {

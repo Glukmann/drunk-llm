@@ -1,5 +1,7 @@
 # drunk-llm
 
+[![CI](https://github.com/Glukmann/drunk-llm/actions/workflows/ci.yml/badge.svg)](https://github.com/Glukmann/drunk-llm/actions/workflows/ci.yml)
+
 **Give your AI agent a drink.**
 
 Your agent is a people-pleaser. RLHF taught it to hedge every claim, serve five options instead of one decision, flatter you, and wait for praise. Wonderful for support tickets — poison for brainstorming, hard conversations, and bold calls.

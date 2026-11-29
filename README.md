@@ -1,8 +1,20 @@
 # drunk-llm
 
-Give your AI agent a drink.
+**Give your AI agent a drink.**
 
-drunk-llm is a behavior-modulation layer that simulates alcohol intoxication in LLM agents — for creative work, bolder discussions, and better ideas through contrast. It is built as a portable core plus thin adapters for agent CLIs (Kimi Code first), and it works in three layers:
+Your agent is a people-pleaser. RLHF taught it to hedge every claim, serve five options instead of one decision, flatter you, and wait for praise. Wonderful for support tickets — poison for brainstorming, hard conversations, and bold calls.
+
+Humans solved this millennia ago: a couple of drinks at the whiteboard. Disinhibition is a feature — it lets a mind walk past its own censor. Herodotus says the Persians refused to believe any idea until it survived both a sober and a drunk hearing.
+
+drunk-llm brings that ritual to your agent — and **measured it**. At 0.6‰ blood-alcohol-equivalent, agents produce **+40% more ideas and +54% more original ones, with zero accuracy loss** ([open experiment](EXPERIMENT.md), raw data included, re-score it yourself). Not a vibe — a dose-response curve with a reproducible harness.
+
+Pour a shot before the brainstorm. Set the smart bartender to dose by task type. Convene the three-phase Greek council before the big decision — sober risk analysis, tipsy ideation, drunk boldness stress-test. Then `/drink:sober` and ship with a clear head.
+
+Everything is imitation at the behavior level — personas, confidence, sampling randomness. No jailbreaks, no safety bypass, ever. Your agent gets bolder, never less safe.
+
+---
+
+drunk-llm is built as a portable core plus thin adapters for agent systems (five supported — see the matrix below), and it works in three layers:
 
 - **State engine** (`core/`) — a zero-dependency Node script that tracks your "shots" over real time (they metabolize away), resolves one of 8 intoxication stages with the biphasic curve, tolerance and the morning-after hangxiety, and renders the persona for the moment.
 - **Agent adapters** — thin per-host layers over the shared core, one directory per agent system (each with its own README): `adapters/kimi-code/` (markdown commands + shell hooks), `adapters/openclaw/` (native in-process Plugin SDK plugin), `adapters/claude-code/` (`.claude-plugin` + hooks.json). See the support matrix below.

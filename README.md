@@ -44,6 +44,7 @@ Kimi Code spelling below; in OpenClaw the same orders go through one command: `/
 | `/drink:bar` | The menu and tonight's state |
 | `/drink:sober` | Instant clean slate |
 | `/drink:council <idea>` | The double council — see below |
+| `drink.mjs suggest [task]` | The smart bartender: measured sweet spot per task type |
 
 The agent may also pour itself a shot — the state block shows it the `self-serve` command. Whether to drink is its call, in character.
 
@@ -61,6 +62,10 @@ The agent may also pour itself a shot — the state block shows it the `self-ser
 | >5.0 | overdose | Flatline; only `sober` brings it back |
 
 Ranges overlap — the highest matching stage wins. The rising branch (~45 min after a shot) is euphoric; the falling branch is gloomier. Shots older than a day build tolerance (thresholds ×(1 + 0.05 × shots), cap ×2). A hard night (peak ≥ 1.0‰) earns you a hangxiety modifier the next morning.
+
+## The smart bartender
+
+The experiment measured the optimum; the bartender productizes it. `config.json` carries `sweet_spots` — `{ ideation: 0.6, discussion: 0.6, coding: 0.3, precision: 0.1 }` (BAC ‰ targets, from the published data) — and on every prompt a keyword classifier (English and Russian) guesses the task type. When you're off the mark, one `[BARTENDER:]` line joins the state block: below the zone it counts the shots to target; past it, a gentle "fluency holds, choices get bolder". Never a block, never a ceiling — the pour is always your call. `drink.mjs suggest [task]` (or `/drink suggest` in OpenClaw) shows the numbers, metabolism-aware ("over target — wait ~40 min or pour nothing"). A `designated_driver: true` config adds one extra habit: for precision work it suggests sobering up first. Set `sweet_spots: null` to turn the whole thing off.
 
 ## The double council
 

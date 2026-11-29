@@ -52,6 +52,7 @@ function barMenu(snap) {
     'On tap:',
     '- /drink shot [ml abv] — pour one (house default: 40 ml at 40% → +0.3‰)',
     '- /drink status — the instrument panel',
+    '- /drink suggest [task] — the smart bartender: measured sweet spots per task type',
     '- /drink sober — the clean slate',
     '- /drink council <idea> — the double council: deliberate tipsy and sober, the idea must stand both',
     '',
@@ -91,7 +92,10 @@ export default definePluginEntry({
         const snap = snapshot(home());
         const persona = engine.renderPersona(snap.stage.id, snap.flags);
         const block = engine.renderBlock(snap.stage, { bac: snap.bac, branch: snap.flags.branch, hours_since_shot: null }, snap.flags, persona, ENGINE_PATH);
-        return block ? { appendSystemContext: block } : undefined;
+        const prompt = event?.currentUserMessage ?? event?.prompt ?? '';
+        const advice = engine.sweetSpotAdvice(prompt, snap.bac, snap.config);
+        const out = [block, advice ? `[BARTENDER: ${advice}]` : ''].filter(Boolean).join('\n');
+        return out ? { appendSystemContext: out } : undefined;
       } catch (err) {
         log(`prompt injection failed open: ${err?.message ?? err}`);
         return undefined;
@@ -148,6 +152,11 @@ export default definePluginEntry({
 
         if (sub === 'status' || sub === 'bac') {
           return { text: statusLine(snap) };
+        }
+
+        if (sub === 'suggest') {
+          const report = engine.suggestReport(tokens[1], snap.config, snap.bac, snap.flags.branch);
+          return { text: report.text };
         }
 
         if (sub === 'council') {

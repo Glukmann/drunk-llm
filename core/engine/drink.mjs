@@ -20,6 +20,9 @@ export function loadConfig(home = defaultHome()) {
       ...override,
       tolerance: { ...defaults.tolerance, ...override.tolerance },
       hangxiety: { ...defaults.hangxiety, ...override.hangxiety },
+      sweet_spots: Object.hasOwn(override, 'sweet_spots')
+        ? (override.sweet_spots === null ? null : { ...defaults.sweet_spots, ...override.sweet_spots })
+        : defaults.sweet_spots,
     };
   } catch {
     return defaults;
@@ -119,6 +122,94 @@ export function computeFlags(state, config, now = Date.now()) {
   return { branch, hangxiety, tolerance_mult: toleranceMultiplier(state.shots, config, now) };
 }
 
+// Task keywords for the smart bartender. ASCII keywords match on word
+// boundaries; Cyrillic entries are intentional stems matched as substrings.
+export const TASK_KEYWORDS = {
+  precision: [
+    'exact', 'exactly', 'precise', 'precision', 'calculate', 'calculation', 'compute',
+    'math', 'maths', 'arithmetic', 'bug', 'debug', 'fix', 'broken', 'error', 'exception',
+    'failing', 'regression', 'test', 'tests', 'regex', 'parse', 'parser', 'sql', 'query',
+    'migrate', 'migration', 'deploy', 'security', 'vulnerability', 'password', 'token', 'auth',
+    'точно', 'посчитай', 'рассчитай', 'матем', 'баг', 'ошибк', 'почини', 'исправ',
+    'тест', 'регресс', 'парсер', 'миграц', 'безопасност', 'уязвимост', 'корректн',
+  ],
+  coding: [
+    'implement', 'implementation', 'code', 'coding', 'function', 'method', 'class',
+    'component', 'endpoint', 'api', 'refactor', 'rewrite', 'feature', 'module', 'script',
+    'compile', 'interface',
+    'имплемен', 'реализуй', 'реализац', 'код', 'функци', 'класс', 'компонент',
+    'эндпоинт', 'апи', 'рефактор', 'перепиши', 'фича', 'модуль', 'скрипт',
+  ],
+  discussion: [
+    'discuss', 'discussion', 'debate', 'argue', 'argument', 'opinion', 'weigh',
+    'pros and cons', 'tradeoff', 'trade-off', 'trade off', 'versus', 'vs',
+    'should we', 'worth it', 'compare', 'comparison', 'evaluate', 'decision',
+    'обсуди', 'обсужден', 'дебат', 'поспор', 'мнение', 'что думаешь',
+    'плюсы и минусы', 'трейдоф', 'сравни', 'сравнен', 'оцени', 'стоит ли',
+  ],
+  ideation: [
+    'brainstorm', 'idea', 'ideas', 'ideate', 'creative', 'creativity', 'invent',
+    'imagine', 'dream up', 'come up with', 'naming', 'tagline', 'slogan', 'headline',
+    'story', 'poem', 'joke', 'pun', 'metaphor', 'what if', 'alternatives',
+    'идея', 'идеи', 'придумай', 'придумать', 'креатив', 'брейншторм', 'нейминг',
+    'слоган', 'шутк', 'сказк', 'стих', 'фантаз', 'что если',
+  ],
+};
+
+const TASK_PRIORITY = ['precision', 'coding', 'discussion', 'ideation'];
+
+function keywordMatcher(keyword) {
+  if (/^[\x20-\x7e]+$/.test(keyword)) {
+    return new RegExp(`\\b${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+  }
+  return { test: (text) => text.toLowerCase().includes(keyword) };
+}
+
+export function classifyTask(prompt, keywords = TASK_KEYWORDS) {
+  if (typeof prompt !== 'string' || !prompt.trim()) return null;
+  let best = null;
+  for (const task of TASK_PRIORITY) {
+    const hits = (keywords[task] ?? []).filter((kw) => keywordMatcher(kw).test(prompt)).length;
+    if (hits > 0 && (best === null || hits > best.hits)) best = { task, hits };
+  }
+  return best;
+}
+
+export function shotsToTarget(target, bac, config) {
+  const delta = config.shot_default_delta > 0 ? config.shot_default_delta : 0.3;
+  return Math.max(0, Math.ceil((target - bac) / delta - 1e-9));
+}
+
+const SWEET_ZONE = 0.15;
+
+export function sweetSpotAdvice(prompt, bac, config) {
+  const spots = config.sweet_spots;
+  if (!spots || typeof spots !== 'object') return null;
+  const cls = classifyTask(prompt);
+  if (!cls) return null;
+  const target = spots[cls.task];
+  if (!Number.isFinite(target)) return null;
+  const at = Number(bac.toFixed(2));
+  if (bac < target - SWEET_ZONE) {
+    const shots = shotsToTarget(target, bac, config);
+    return `bartender: ${cls.task} sweet spot is ${target}‰ — you're at ${at}‰; ${shots} shot${shots === 1 ? '' : 's'} to target`;
+  }
+  if (bac > target + SWEET_ZONE) {
+    if (cls.task === 'precision' && config.designated_driver) {
+      return `bartender (designated driver): precision work at ${at}‰ — consider sobering up first; your call, always`;
+    }
+    return `bartender: past the ${cls.task} sweet spot (${target}‰) — fluency holds, choices get bolder`;
+  }
+  return null;
+}
+
+export function maxSweetSpot(config) {
+  const spots = config.sweet_spots;
+  if (!spots || typeof spots !== 'object') return null;
+  const values = Object.values(spots).filter((v) => Number.isFinite(v));
+  return values.length ? Math.max(...values) : null;
+}
+
 function readFragment(personasDir, file) {
   try {
     return readFileSync(join(personasDir, file), 'utf8').trim();
@@ -181,11 +272,18 @@ function readStdin() {
 
 async function hookInject() {
   try {
-    await readStdin();
-    const { bac, flags, stage } = currentSnapshot(defaultHome());
+    const raw = await readStdin();
+    let prompt = '';
+    try {
+      const payload = JSON.parse(raw);
+      prompt = payload?.prompt ?? payload?.user_prompt ?? payload?.message ?? '';
+    } catch { /* no payload — no task advice */ }
+    const { config, bac, flags, stage } = currentSnapshot(defaultHome());
     const persona = renderPersona(stage.id, flags);
     const block = renderBlock(stage, { bac, branch: flags.branch, hours_since_shot: null }, flags, persona, ENGINE_PATH);
-    if (block) console.log(block);
+    const advice = sweetSpotAdvice(prompt, bac, config);
+    const out = [block, advice ? `[BARTENDER: ${advice}]` : ''].filter(Boolean).join('\n');
+    if (out) console.log(out);
   } catch { /* fail open */ }
   return 0;
 }
@@ -232,6 +330,10 @@ function cmdShot(rest) {
   const flags = computeFlags(state, config, Date.now());
   const stage = resolveStage(bac, loadStages(), flags.tolerance_mult);
   console.log(`poured: BAC ${Number(bac.toFixed(2))}‰ | stage: ${stage.id}`);
+  const ceiling = maxSweetSpot(config);
+  if (ceiling !== null && bac > ceiling + SWEET_ZONE) {
+    console.log('bartender: past every measured sweet spot — fluency holds, choices get bolder');
+  }
   return 0;
 }
 
@@ -259,6 +361,42 @@ function cmdSober() {
   return 0;
 }
 
+export function suggestReport(task, config, bac, branch) {
+  const spots = config.sweet_spots;
+  if (!spots || typeof spots !== 'object' || Object.keys(spots).length === 0) {
+    return { code: 0, text: 'no sweet spots configured (config.json: sweet_spots)' };
+  }
+  const t = (task ?? '').toLowerCase();
+  if (t && !(t in spots)) {
+    return { code: 2, text: `unknown task type: ${t}. Known: ${Object.keys(spots).join(', ')}` };
+  }
+  const arrow = branch === 'rising' ? '↑' : '↓';
+  const lines = (t ? [t] : Object.keys(spots)).map((name) => {
+    const target = spots[name];
+    if (!Number.isFinite(target)) return `${name}: no target set`;
+    const shots = shotsToTarget(target, bac, config);
+    let hint = shots > 0
+      ? `${shots} shot${shots === 1 ? '' : 's'} to target`
+      : 'in the zone or above';
+    if (shots === 0 && bac > target + SWEET_ZONE && config.metabolism_per_hour > 0) {
+      const waitMin = Math.ceil(((bac - target) / config.metabolism_per_hour) * 60 - 1e-9);
+      hint = `over target — wait ~${waitMin} min or pour nothing`;
+    }
+    return `${name}: target ${target}‰ | you: ${Number(bac.toFixed(2))}‰ ${arrow} | ${hint}`;
+  });
+  return { code: 0, text: lines.join('\n') };
+}
+
+function cmdSuggest(rest) {
+  const home = defaultHome();
+  const config = loadConfig(home);
+  const snap = currentSnapshot(home);
+  const report = suggestReport(rest[0], config, snap.bac, snap.flags.branch);
+  const out = report.code === 0 ? console.log : console.error;
+  out(report.text);
+  return report.code;
+}
+
 function cmdSimulate(rest) {
   const bac = Number(rest[0]);
   if (!Number.isFinite(bac) || bac < 0) {
@@ -279,6 +417,7 @@ async function main(argv) {
     case 'shot': return cmdShot(rest);
     case 'status': return cmdStatus(rest);
     case 'sober': return cmdSober();
+    case 'suggest': return cmdSuggest(rest);
     case 'simulate': return cmdSimulate(rest);
     case 'hook':
       if (rest[0] === 'inject') return hookInject();
@@ -286,7 +425,7 @@ async function main(argv) {
       console.error('usage: drink.mjs hook inject|gate');
       return 2;
     default:
-      console.error('usage: drink.mjs shot [ml] [abv] | status [--json] | sober | simulate <bac> | hook inject|gate');
+      console.error('usage: drink.mjs shot [ml] [abv] | status [--json] | sober | suggest [task] | simulate <bac> | hook inject|gate');
       return 2;
   }
 }

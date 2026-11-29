@@ -17,20 +17,16 @@ one `/drink` command (shot/status/sober/council/bar), council via `enqueueNextTu
 **Remaining acceptance:** live check on the owner's assistant — `[DRUNK:]` block visible after
 `/drink shot`, gate blocks `exec` at stupor.
 
-## B2 — Smart bartender (task-aware dosing)
+## B2 — Smart bartender (DONE 2026-11-29)
 
 **Why:** the experiment measured the optimum — productize it. Nobody else has a measured dose.
-**Scope:**
-- `config.json` += `sweet_spots`: `{ ideation: 0.6, discussion: 0.6, coding: 0.3, precision: 0.1 }`.
-- `drink.mjs suggest <task-type>` → target BAC + shots remaining to target (metabolism-aware).
-- Self-serve past the sweet spot: never blocked (no ceilings — owner rule), but the engine prints
-  an advisory line ("past the ideation sweet spot — fluency holds, choices get bolder").
-- Hook recommender: classify the incoming prompt heuristically (ideation vs precision keywords),
-  append one recommendation line to the `[DRUNK:]` block.
-- "Designated driver" toggle: when on, the hook recommends (never forces) going sober for
-  precision tasks; when off, stays silent.
-**Acceptance:** unit tests for suggest/classifier; advisory text present in hook output; no
-behavior change when `sweet_spots` absent from config.
+**Landed:** `sweet_spots` in config (`ideation 0.6 / discussion 0.6 / coding 0.3 / precision 0.1`,
+partial override merges, `null` disables with zero behavior change); EN+RU keyword classifier
+(word-boundary ASCII, stemmed Cyrillic, precision-first tiebreak); `[BARTENDER:]` advisory line
+in both adapters' prompt hooks (shots-to-target below the zone, "fluency holds, choices get
+bolder" past it — advisory only, no ceilings); `designated_driver` toggle suggesting sober for
+precision work; `drink.mjs suggest [task]` + `/drink suggest` with metabolism-aware wait hints;
+past-every-spot advisory on `shot`. 17 new tests (120 total, green).
 
 ## B9 — Bar menu (drink types)
 

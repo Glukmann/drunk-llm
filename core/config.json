@@ -6,5 +6,7 @@
   "absorption_window_min": 45,
   "tolerance": { "enabled": true, "step": 0.05, "cap": 2.0, "window_days": 7, "min_age_hours": 24 },
   "hangxiety": { "peak_min": 1.0, "after_hours": 8, "bac_below": 0.2 },
-  "council_virtual_bac": 0.8
+  "council_virtual_bac": 0.8,
+  "proxy_enabled": false,
+  "proxy_port": 8377
 }

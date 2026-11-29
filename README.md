@@ -41,6 +41,7 @@ Kimi Code spelling below; in OpenClaw the same orders go through one command: `/
 |---|---|
 | `/drink:shot [ml abv]` | Pour a shot (default 40 ml at 40% → +0.3‰) |
 | `/drink:pour [name]` | The named drinks — beer, wine, whiskey, cocktail; no name shows the menu |
+| `/drink:preset [task]` | Happy hour — pour (or cold-shower) straight to the task's sweet spot |
 | `/drink:bac` | Instrument panel: BAC, stage, branch, hangxiety, tolerance |
 | `/drink:bar` | The menu and tonight's state |
 | `/drink:sober` | Instant clean slate |
@@ -71,6 +72,10 @@ One shot is boring. `config.json` `drinks` puts named drinks on tap, each resolv
 ## The smart bartender
 
 The experiment measured the optimum; the bartender productizes it. `config.json` carries `sweet_spots` — `{ ideation: 0.6, discussion: 0.6, coding: 0.3, precision: 0.1 }` (BAC ‰ targets, from the published data) — and on every prompt a keyword classifier (English and Russian) guesses the task type. When you're off the mark, one `[BARTENDER:]` line joins the state block: below the zone it counts the shots to target; past it, a gentle "fluency holds, choices get bolder". Never a block, never a ceiling — the pour is always your call. `drink.mjs suggest [task]` (or `/drink suggest` in OpenClaw) shows the numbers, metabolism-aware ("over target — wait ~40 min or pour nothing"). A `designated_driver: true` config adds one extra habit: for precision work it suggests sobering up first. Set `sweet_spots: null` to turn the whole thing off.
+
+## Happy hour presets
+
+`/drink:preset ideation|discussion|coding|precision` applies the measured optimum in one command: below the target it pours the right number of shots; above it, a "cold shower" — instant sober, then a measured re-pour (shot history survives, so tolerance stays honest). Every preset prints its evidence line ("ideation preset: 0.6‰ — +40% idea fluency, +54% originality vs sober"). Presets ride the same `sweet_spots` config — retune the spots and the presets follow.
 
 ## The double council
 

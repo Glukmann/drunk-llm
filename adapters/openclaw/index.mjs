@@ -54,6 +54,7 @@ function barMenu(snap) {
     '- /drink pour [name] — the named drinks: beer, wine, whiskey, cocktail (each with its own flavor)',
     '- /drink status — the instrument panel',
     '- /drink suggest [task] — the smart bartender: measured sweet spots per task type',
+    '- /drink preset <task> — happy hour: pour (or cold-shower) straight to the sweet spot',
     '- /drink sober — the clean slate',
     '- /drink council <idea> — the double council: deliberate tipsy and sober, the idea must stand both',
     '',
@@ -176,6 +177,11 @@ export default definePluginEntry({
 
         if (sub === 'suggest') {
           const report = engine.suggestReport(tokens[1], snap.config, snap.bac, snap.flags.branch);
+          return { text: report.text };
+        }
+
+        if (sub === 'preset') {
+          const report = engine.runPreset(tokens[1], home());
           return { text: report.text };
         }
 

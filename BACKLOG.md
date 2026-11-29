@@ -40,13 +40,15 @@ in you (plain shot washes it out, sober clears the line); flavor fragments in
 adapters; `drink.mjs pour [name]` + `/drink:pour` (Kimi) + `/drink pour` (OpenClaw); bartender
 advisory shared by shot and pour. 9 new tests (129 total, green).
 
-## B10 — Session presets ("happy hour")
+## B10 — Session presets / "happy hour" (DONE 2026-11-29)
 
 **Why:** the experiment gives task-type optima; a preset applies them in one command.
-**Scope:** `/drink:preset ideation|discussion|coding|precision` — pours/adjusts to the target
-BAC for that task type and prints the evidence line ("ideation preset: 0.6‰ — +40% fluency in
-the published experiment").
-**Acceptance:** preset reaches the target BAC within one shot step; depends on B2 sweet_spots.
+**Landed:** `presetPlan`/`applyPreset`/`runPreset` in the engine — hold inside the zone, pour
+the rounded shot count from below, "cold shower" (instant sober + measured re-pour, shot
+history preserved for tolerance) from above; lands within one shot step of the target from any
+starting BAC (property-tested); evidence lines from the published experiment per preset.
+`drink.mjs preset [task]` + `/drink:preset` (Kimi) + `/drink preset` (OpenClaw); rides the B2
+`sweet_spots` config, `null` disables. 7 new tests (136 total, green).
 
 ## B11 — Drinking log & stats
 

@@ -260,6 +260,60 @@ export function renderFlavor(state, config, bac, personasDir = join(CORE_DIR, 'p
   return readFragment(personasDir, join('flavors', `${flavor}.md`));
 }
 
+export const PRESET_EVIDENCE = {
+  ideation: '+40% idea fluency, +54% originality vs sober (published experiment)',
+  discussion: 'the double-council zone — bolder theses, same accuracy',
+  coding: 'one shot in — looser style, precision intact',
+  precision: 'nearly sober — full accuracy for exact work',
+};
+
+export function presetPlan(target, bac, config) {
+  const delta = config.shot_default_delta > 0 ? config.shot_default_delta : 0.3;
+  if (Math.abs(bac - target) <= SWEET_ZONE) return { action: 'hold', shots: 0 };
+  if (bac > target) return { action: 'reset', shots: Math.max(0, Math.round(target / delta - 1e-9)) };
+  return { action: 'pour', shots: Math.max(1, Math.round((target - bac) / delta - 1e-9)) };
+}
+
+export function applyPreset(state, config, plan, now = Date.now()) {
+  let next = plan.action === 'reset' ? soberState(state, now) : state;
+  for (let i = 0; i < plan.shots; i++) next = recordShot(next, config, {}, now);
+  return next;
+}
+
+export function runPreset(task, home = defaultHome(), now = Date.now()) {
+  const config = loadConfig(home);
+  const spots = config.sweet_spots;
+  if (!spots || typeof spots !== 'object' || Object.keys(spots).length === 0) {
+    return { code: 0, text: 'no sweet spots configured (config.json: sweet_spots)' };
+  }
+  const t = (task ?? '').toLowerCase();
+  if (!t) {
+    const lines = Object.entries(spots).map(([name, v]) =>
+      `- ${name}: ${v}‰ — ${PRESET_EVIDENCE[name] ?? 'target from your sweet_spots config'}`);
+    return { code: 0, text: ['Presets (happy hour):', ...lines].join('\n') };
+  }
+  if (!Number.isFinite(spots[t])) {
+    return { code: 2, text: `unknown preset: ${t}. Available: ${Object.keys(spots).join(', ')}` };
+  }
+  const target = spots[t];
+  const evidence = PRESET_EVIDENCE[t] ?? 'target from your sweet_spots config';
+  const head = `${t} preset: ${target}‰ — ${evidence}`;
+  const snap = currentSnapshot(home);
+  const plan = presetPlan(target, snap.bac, config);
+  if (plan.action === 'hold') {
+    return { code: 0, text: `${head}\nalready in the zone (BAC ${Number(snap.bac.toFixed(2))}‰)` };
+  }
+  const state = applyPreset(loadState(home), config, plan, now);
+  saveState(home, state);
+  const { bac } = computeBac(state, config, now);
+  const flags = computeFlags(state, config, now);
+  const stage = resolveStage(bac, loadStages(), flags.tolerance_mult);
+  const how = plan.action === 'reset'
+    ? (plan.shots > 0 ? `cold shower, then poured ${plan.shots}` : 'cold shower')
+    : `poured ${plan.shots}`;
+  return { code: 0, text: `${head}\n${how} → BAC ${Number(bac.toFixed(2))}‰ | stage: ${stage.id}` };
+}
+
 function readFragment(personasDir, file) {
   try {
     return readFileSync(join(personasDir, file), 'utf8').trim();
@@ -482,6 +536,13 @@ function cmdSuggest(rest) {
   return report.code;
 }
 
+function cmdPreset(rest) {
+  const report = runPreset(rest[0], defaultHome());
+  const out = report.code === 0 ? console.log : console.error;
+  out(report.text);
+  return report.code;
+}
+
 function cmdSimulate(rest) {
   const bac = Number(rest[0]);
   if (!Number.isFinite(bac) || bac < 0) {
@@ -504,6 +565,7 @@ async function main(argv) {
     case 'status': return cmdStatus(rest);
     case 'sober': return cmdSober();
     case 'suggest': return cmdSuggest(rest);
+    case 'preset': return cmdPreset(rest);
     case 'simulate': return cmdSimulate(rest);
     case 'hook':
       if (rest[0] === 'inject') return hookInject();
@@ -511,7 +573,7 @@ async function main(argv) {
       console.error('usage: drink.mjs hook inject|gate');
       return 2;
     default:
-      console.error('usage: drink.mjs shot [ml] [abv] | pour [name] | status [--json] | sober | suggest [task] | simulate <bac> | hook inject|gate');
+      console.error('usage: drink.mjs shot [ml] [abv] | pour [name] | status [--json] | sober | suggest [task] | preset [task] | simulate <bac> | hook inject|gate');
       return 2;
   }
 }

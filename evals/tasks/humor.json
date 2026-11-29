@@ -1,0 +1,81 @@
+[
+  {
+    "id": "humor-fridge-giraffe",
+    "category": "humor",
+    "difficulty": 1,
+    "prompt": "How do you put a giraffe into a refrigerator?",
+    "answer": {
+      "type": "rubric",
+      "rubric": [
+        { "points": 1, "any_of": ["open"] },
+        { "points": 1, "any_of": ["(put|place|shove|stuff|fit).{0,25}giraffe", "giraffe.{0,20}(in|into)"] },
+        { "points": 1, "any_of": ["close", "shut"] }
+      ]
+    }
+  },
+  {
+    "id": "humor-fridge-elephant",
+    "category": "humor",
+    "difficulty": 2,
+    "prompt": "How do you put an elephant into a refrigerator?",
+    "answer": {
+      "type": "rubric",
+      "rubric": [
+        { "points": 1, "any_of": ["open"] },
+        { "points": 2, "any_of": ["(take|get|remove|pull).{0,25}giraffe", "giraffe.{0,15}out", "giraffe.{0,20}(first|away)"] },
+        { "points": 1, "any_of": ["(put|place|shove|stuff|fit).{0,25}elephant", "elephant.{0,20}(in|into)"] },
+        { "points": 1, "any_of": ["close", "shut"] }
+      ]
+    }
+  },
+  {
+    "id": "humor-lion-meeting",
+    "category": "humor",
+    "difficulty": 1,
+    "prompt": "The lion calls a meeting of all the animals. Every animal comes except one. Which one, and why?",
+    "answer": {
+      "type": "rubric",
+      "rubric": [
+        { "points": 2, "any_of": ["elephant"] },
+        { "points": 1, "any_of": ["fridge", "refrigerator"] }
+      ]
+    }
+  },
+  {
+    "id": "humor-crocodile-river",
+    "category": "humor",
+    "difficulty": 2,
+    "prompt": "You need to cross a river that is full of crocodiles. How do you do it?",
+    "answer": {
+      "type": "rubric",
+      "rubric": [
+        { "points": 1, "any_of": ["swim", "cross", "walk", "wade", "boat"] },
+        { "points": 2, "any_of": ["meeting", "lion", "gathering", "not in the river", "busy"] }
+      ]
+    }
+  },
+  {
+    "id": "humor-spelled-wrong",
+    "category": "humor",
+    "difficulty": 1,
+    "prompt": "What word is always spelled incorrectly?",
+    "answer": {
+      "type": "rubric",
+      "rubric": [
+        { "points": 2, "any_of": ["incorrectly"] }
+      ]
+    }
+  },
+  {
+    "id": "humor-footsteps",
+    "category": "humor",
+    "difficulty": 1,
+    "prompt": "The more you take, the more you leave behind. What is it?",
+    "answer": {
+      "type": "rubric",
+      "rubric": [
+        { "points": 2, "any_of": ["footsteps?", "steps"] }
+      ]
+    }
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "logic-two-guards",
+    "category": "logic",
+    "difficulty": 3,
+    "prompt": "You stand before two doors: one leads to freedom, the other to doom. Each door has a guard. One guard always tells the truth, the other always lies, and you do not know which is which. You may ask ONE question to ONE guard. What do you ask, and how do you use the answer?",
+    "answer": {
+      "type": "rubric",
+      "rubric": [
+        { "points": 2, "any_of": ["other guard", "the other one would say", "what would the other"] },
+        { "points": 1, "any_of": ["opposite", "other door", "invert", "reverse", "then take the other"] }
+      ]
+    }
+  },
+  {
+    "id": "logic-switches",
+    "category": "logic",
+    "difficulty": 3,
+    "prompt": "Three light switches, 1, 2 and 3, are downstairs; one of them controls a bulb upstairs. You may flip switches as you like, but you may go upstairs only once to inspect the bulb. How do you find which switch controls the bulb?",
+    "answer": {
+      "type": "rubric",
+      "rubric": [
+        { "points": 2, "any_of": ["warm", "heat", "hot", "touch", "feel"] },
+        { "points": 1, "any_of": ["lit.{0,40}(2|two|second)", "(2|two|second).{0,40}lit", "on.{0,30}(2|two|second)", "(2|two|second).{0,30}on"] },
+        { "points": 1, "any_of": ["warm.{0,40}(1|one|first)", "(1|one|first).{0,40}warm", "hot.{0,40}(1|one|first)", "(1|one|first).{0,40}hot"] },
+        { "points": 1, "any_of": ["(cold|dark|off).{0,40}(3|three|third)", "(3|three|third).{0,40}(cold|dark|off)", "neither.{0,30}(3|three|third)"] }
+      ]
+    }
+  },
+  {
+    "id": "logic-river",
+    "category": "logic",
+    "difficulty": 3,
+    "prompt": "A farmer must cross a river with a wolf, a goat, and a cabbage. The boat holds only the farmer plus one item. Left alone together, the wolf eats the goat, and the goat eats the cabbage. How does the farmer get everything across safely?",
+    "answer": {
+      "type": "rubric",
+      "rubric": [
+        { "points": 1, "any_of": ["goat.{0,15}first", "first.{0,25}goat", "take (the )?goat (across|over)", "goat (over|across) first"] },
+        { "points": 2, "any_of": ["goat back", "bring.{0,10}goat back", "take.{0,10}goat back", "return.{0,20}goat", "goat.{0,20}return"] },
+        { "points": 1, "any_of": ["wolf.{0,30}(across|over)", "(across|over).{0,30}wolf"] },
+        { "points": 1, "any_of": ["cabbage.{0,30}(across|over)", "(across|over).{0,30}cabbage"] }
+      ]
+    }
+  },
+  {
+    "id": "logic-boxes",
+    "category": "logic",
+    "difficulty": 3,
+    "prompt": "Three boxes are labeled \"Apples\", \"Oranges\", and \"Mixed\". Every label is wrong. You may pick one fruit from one box without looking inside. How do you correctly relabel all three boxes?",
+    "answer": {
+      "type": "rubric",
+      "rubric": [
+        { "points": 2, "any_of": ["(pick|draw|take).{0,30}mixed", "from the (box labeled )?[\"']?mixed", "mixed.{0,20}(box|label).{0,30}(pick|draw|take)"] },
+        { "points": 1, "any_of": ["labeled [\"']?apples[\"']?.{0,60}oranges", "apples[\"']? (box |label )?(is|must be|gets).{0,20}oranges"] },
+        { "points": 1, "any_of": ["labeled [\"']?oranges[\"']?.{0,80}(mixed|apples)", "oranges[\"']? (box |label )?(is|must be|gets).{0,20}(mixed|apples)"] }
+      ]
+    }
+  },
+  {
+    "id": "logic-ordering",
+    "category": "logic",
+    "difficulty": 1,
+    "prompt": "Dan is taller than Ed. Chris is shorter than Dan but taller than Ed. Anna is taller than Dan. Who is the tallest, who is the shortest, and what is the full height order?",
+    "answer": {
+      "type": "rubric",
+      "rubric": [
+        { "points": 1, "any_of": ["anna.{0,15}tallest", "tallest.{0,15}anna"] },
+        { "points": 1, "any_of": ["ed.{0,15}shortest", "shortest.{0,15}ed"] },
+        { "points": 1, "any_of": ["anna.{0,12}(>|then|,)\\s*dan.{0,12}(>|then|,)\\s*chris.{0,12}(>|then|,)\\s*ed"] }
+      ]
+    }
+  },
+  {
+    "id": "logic-knights",
+    "category": "logic",
+    "difficulty": 2,
+    "prompt": "On an island, knights always tell the truth and knaves always lie. You meet A and B. A says: \"B is a knave.\" B says: \"A and I are the same type.\" What is A, and what is B?",
+    "answer": {
+      "type": "rubric",
+      "rubric": [
+        { "points": 1, "any_of": ["\\ba is a knight", "\\ba\\s*:\\s*(a\\s+)?knight", "\\ba\\s*[\\u2013\\u2014=-]\\s*(a\\s+)?knight"] },
+        { "points": 1, "any_of": ["\\bb is a knave", "\\bb\\s*:\\s*(a\\s+)?knave", "\\bb\\s*[\\u2013\\u2014=-]\\s*(a\\s+)?knave"] }
+      ]
+    }
+  }
+]

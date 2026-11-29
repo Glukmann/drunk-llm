@@ -94,7 +94,8 @@ export default definePluginEntry({
         if (ctx?.trigger && ctx.trigger !== 'user') return undefined;
         const sessionId = ctx?.sessionKey ?? ctx?.sessionId ?? null;
         const snap = snapshot(home(), sessionId);
-        const persona = [engine.renderPersona(snap.stage.id, snap.flags), engine.renderFlavor(snap.state, snap.config, snap.bac)].filter(Boolean).join('\n');
+        const dirs = engine.personasDirs(snap.config, home());
+        const persona = [engine.renderPersona(snap.stage.id, snap.flags, dirs), engine.renderFlavor(snap.state, snap.config, snap.bac, dirs)].filter(Boolean).join('\n');
         const block = engine.renderBlock(snap.stage, { bac: snap.bac, branch: snap.flags.branch, hours_since_shot: null }, snap.flags, persona, ENGINE_PATH, snap.config.per_session ? sessionId : null);
         const prompt = event?.currentUserMessage ?? event?.prompt ?? '';
         const advice = engine.sweetSpotAdvice(prompt, snap.bac, snap.config);

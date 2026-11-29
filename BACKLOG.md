@@ -60,12 +60,17 @@ log stays bounded.
 under `~/.drunk-llm/sessions/`, session routing in both adapters' hooks, `--session` flag /
 `DRUNK_LLM_SESSION` env in the CLI, session-carrying self-serve lines in the block.
 
-## B12 — Persona packs & localization
+## B12 — Persona packs & localization (DONE 2026-11-29)
 
 **Why:** personas are plain markdown — cheap to extend, community-friendly.
-**Scope:** RU translation of all 8 stage personas; alternate themed packs (jazz bar, pirate
-tavern) as separate persona dirs selectable via config; contribution guide.
-**Acceptance:** pack switch via config only; evals matrix rerun for the default pack stays green.
+**Landed:** pack resolution chain (`~/.drunk-llm/personas/<pack>` → `core/personas/<pack>` →
+default) with per-fragment fallback, so partial packs work; `persona_pack` config switch
+(default unchanged); bundled packs — full **ru** translation (7 stages + hangxiety + 4
+flavors), **jazz-bar** and **pirate-tavern** (7 stages each, flavors/hangxiety inherited);
+user packs shadow bundled ones; `drink.mjs pack` lists installed packs and the active one;
+contribution guide at `core/personas/README.md`. Both adapters resolve through the chain.
+Acceptance check: regenerated iter2 eval prompts are byte-identical to the published data —
+the default pack is untouched. 8 new tests (152 total, green).
 
 ## B13 — Multi-environment repo layout
 

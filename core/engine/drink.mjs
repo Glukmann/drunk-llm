@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -264,10 +264,10 @@ export function resolveDrink(config, name, rng = Math.random) {
   return { name: found.name, ml: found.ml, abv, flavor: found.flavor };
 }
 
-export function renderFlavor(state, config, bac, personasDir = join(CORE_DIR, 'personas')) {
+export function renderFlavor(state, config, bac, dirs = join(CORE_DIR, 'personas')) {
   const flavor = state?.last_drink?.flavor;
   if (!flavor || !(bac > 0)) return '';
-  return readFragment(personasDir, join('flavors', `${flavor}.md`));
+  return readFirst(dirs, join('flavors', `${flavor}.md`));
 }
 
 export const PRESET_EVIDENCE = {
@@ -332,10 +332,36 @@ function readFragment(personasDir, file) {
   }
 }
 
-export function renderPersona(stageId, flags, personasDir = join(CORE_DIR, 'personas')) {
-  const main = readFragment(personasDir, `${stageId}.md`);
+// Persona packs: "default" is core/personas itself; a named pack lives in
+// <home>/personas/<pack> (user packs) or core/personas/<pack> (bundled), with
+// per-fragment fallback to the default so partial packs work.
+export function personasDirs(config, home = defaultHome()) {
+  const pack = config?.persona_pack;
+  const dirs = [];
+  if (pack && pack !== 'default') {
+    dirs.push(join(home, 'personas', pack));
+    dirs.push(join(CORE_DIR, 'personas', pack));
+  }
+  dirs.push(join(CORE_DIR, 'personas'));
+  return dirs;
+}
+
+function asDirs(dirs) {
+  return Array.isArray(dirs) ? dirs : [dirs];
+}
+
+function readFirst(dirs, file) {
+  for (const dir of asDirs(dirs)) {
+    const text = readFragment(dir, file);
+    if (text) return text;
+  }
+  return '';
+}
+
+export function renderPersona(stageId, flags, dirs = join(CORE_DIR, 'personas')) {
+  const main = readFirst(dirs, `${stageId}.md`);
   if (!flags?.hangxiety) return main;
-  return [main, readFragment(personasDir, 'hangxiety.md')].filter(Boolean).join('\n\n');
+  return [main, readFirst(dirs, 'hangxiety.md')].filter(Boolean).join('\n\n');
 }
 
 function policySummary(policy) {
@@ -398,7 +424,8 @@ async function hookInject() {
     } catch { /* no payload — no task advice */ }
     const session = payloadSession ?? cliSession;
     const { config, state, bac, flags, stage } = currentSnapshot(defaultHome(), session);
-    const persona = [renderPersona(stage.id, flags), renderFlavor(state, config, bac)].filter(Boolean).join('\n');
+    const dirs = personasDirs(config);
+    const persona = [renderPersona(stage.id, flags, dirs), renderFlavor(state, config, bac, dirs)].filter(Boolean).join('\n');
     const block = renderBlock(stage, { bac, branch: flags.branch, hours_since_shot: null }, flags, persona, ENGINE_PATH, config.per_session ? session : null);
     const advice = sweetSpotAdvice(prompt, bac, config);
     const out = [block, advice ? `[BARTENDER: ${advice}]` : ''].filter(Boolean).join('\n');
@@ -563,6 +590,42 @@ function cmdPreset(rest) {
   return report.code;
 }
 
+function countFragments(dir) {
+  let count = 0;
+  try {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md') count += 1;
+    }
+  } catch { /* missing dir */ }
+  try {
+    count += readdirSync(join(dir, 'flavors')).filter((f) => f.endsWith('.md')).length;
+  } catch { /* no flavors */ }
+  return count;
+}
+
+function cmdPack() {
+  const home = defaultHome();
+  const config = loadConfig(home);
+  const active = config.persona_pack ?? 'default';
+  const packs = new Map([['default', join(CORE_DIR, 'personas')]]);
+  for (const base of [join(CORE_DIR, 'personas'), join(home, 'personas')]) {
+    let entries = [];
+    try {
+      entries = readdirSync(base, { withFileTypes: true });
+    } catch { /* no packs dir */ }
+    for (const entry of entries) {
+      if (entry.isDirectory() && entry.name !== 'flavors' && !packs.has(entry.name)) {
+        packs.set(entry.name, join(base, entry.name));
+      }
+    }
+  }
+  const lines = [...packs.entries()].map(([name, dir]) =>
+    `- ${name}${name === active ? ' (active)' : ''}: ${countFragments(dir)} fragments`);
+  if (!packs.has(active)) lines.push(`- ${active} (active): not found — falling back to default`);
+  console.log(['Persona packs (switch via config.json: persona_pack):', ...lines].join('\n'));
+  return 0;
+}
+
 function cmdSimulate(rest) {
   const bac = Number(rest[0]);
   if (!Number.isFinite(bac) || bac < 0) {
@@ -571,7 +634,8 @@ function cmdSimulate(rest) {
   }
   const stage = resolveStage(bac, loadStages(), 1);
   const flags = { branch: 'rising', hangxiety: false, tolerance_mult: 1 };
-  const persona = renderPersona(stage.id, flags);
+  const dirs = personasDirs(loadConfig(defaultHome()));
+  const persona = renderPersona(stage.id, flags, dirs);
   const block = renderBlock(stage, { bac, branch: 'rising', hours_since_shot: 0 }, flags, persona, ENGINE_PATH);
   if (block) console.log(block);
   return 0;
@@ -595,6 +659,7 @@ async function main(argv) {
     case 'sober': return cmdSober();
     case 'suggest': return cmdSuggest(rest);
     case 'preset': return cmdPreset(rest);
+    case 'pack': return cmdPack();
     case 'simulate': return cmdSimulate(rest);
     case 'hook':
       if (rest[0] === 'inject') return hookInject();
@@ -602,7 +667,7 @@ async function main(argv) {
       console.error('usage: drink.mjs hook inject|gate');
       return 2;
     default:
-      console.error('usage: drink.mjs shot [ml] [abv] | pour [name] | status [--json] | sober | suggest [task] | preset [task] | simulate <bac> | hook inject|gate');
+      console.error('usage: drink.mjs shot [ml] [abv] | pour [name] | status [--json] | sober | suggest [task] | preset [task] | pack | simulate <bac> | hook inject|gate');
       return 2;
   }
 }

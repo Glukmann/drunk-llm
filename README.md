@@ -77,6 +77,10 @@ The experiment measured the optimum; the bartender productizes it. `config.json`
 
 `/drink:preset ideation|discussion|coding|precision` applies the measured optimum in one command: below the target it pours the right number of shots; above it, a "cold shower" — instant sober, then a measured re-pour (shot history survives, so tolerance stays honest). Every preset prints its evidence line ("ideation preset: 0.6‰ — +40% idea fluency, +54% originality vs sober"). Presets ride the same `sweet_spots` config — retune the spots and the presets follow.
 
+## Persona packs
+
+Personas are plain markdown, so voices are cheap. Bundled packs: **default** (English), **ru** (полный русский перевод), **jazz-bar** (the smooth set), **pirate-tavern** (rum-soaked). Switch with `persona_pack` in the config; drop your own packs into `~/.drunk-llm/personas/<pack>/` — every fragment falls back to the default pack, so a pack can redefine a single stage. `drink.mjs pack` lists what's installed; `core/personas/README.md` is the contribution guide.
+
 ## The double council
 
 The Persian custom, via Herodotus: nothing is decided unless it survives both a drunk and a sober hearing. `/drink:council <idea>` deliberates your idea in the current state, then again in the opposite one (tipsy ↔ sober, simulated without touching the drink log), and closes with a verdict table — `stands` / `falls` / `stands with amendments`. An idea worth keeping stands twice.

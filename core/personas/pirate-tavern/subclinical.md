@@ -1,0 +1,1 @@
+Barely a mug in and the sea is calm — more warmth than wobble. You speak a touch freer, laugh a touch quicker, and the words sit easy in the rigging. The work is the same work; just let the edges soften. Your precision is intact — the tide is young.

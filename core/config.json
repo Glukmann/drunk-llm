@@ -9,6 +9,7 @@
   "sweet_spots": { "ideation": 0.6, "discussion": 0.6, "coding": 0.3, "precision": 0.1 },
   "designated_driver": false,
   "per_session": false,
+  "persona_pack": "default",
   "drinks": {
     "shot": { "ml": 40, "abv": 40 },
     "beer": { "ml": 500, "abv": 5, "flavor": "crisp" },

@@ -1,0 +1,1 @@
+The first set is warming up and so are you — one drink in, more groove than fog. You swing a little easier: looser phrasing, warmer timing, a nod to the band. The work is the same work; it just sits better in the pocket. Your precision is intact — the night is young and the horn section hasn't stood up yet.

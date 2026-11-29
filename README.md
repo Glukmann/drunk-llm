@@ -127,6 +127,10 @@ The report keeps each phase's reasoning verbatim and closes with a synthesis tab
 
 Defaults in `core/config.json`; override per-user in `~/.drunk-llm/config.json`: shot size and strength, metabolism rate, absorption window, tolerance curve, hangxiety thresholds, proxy port.
 
+## Feedback
+
+Bugs, live reports, ideas — [open an issue](https://github.com/Glukmann/drunk-llm/issues); experiment stories and questions — [Discussions](https://github.com/Glukmann/drunk-llm/discussions). `drink.mjs status` prints your version — paste it into the bug template. Reports from untested harnesses (the ⏳ rows above) move the matrix more than anything else.
+
 ## Disclaimer
 
 drunk-llm imitates the *style* of intoxication — confidence, boldness, degraded "motor skills" — for creative and discursive work. It does not alter the model, contains no jailbreak techniques, and never instructs the agent to bypass its safety policy. Drink responsibly; commit soberly.

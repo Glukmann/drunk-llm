@@ -8,6 +8,10 @@ const ENGINE_DIR = dirname(fileURLToPath(import.meta.url));
 const CORE_DIR = join(ENGINE_DIR, '..');
 const HOUR_MS = 3_600_000;
 
+export const VERSION = '0.1.0';
+export const REPO_URL = 'https://github.com/Glukmann/drunk-llm';
+const USAGE = 'usage: drink.mjs shot [ml] [abv] | pour [name] | status [--json] | sober | suggest [task] | preset [task] | council <idea> | pack | simulate <bac> | hook inject|gate|session';
+
 export function defaultHome() {
   return process.env.DRUNK_LLM_HOME || join(homedir(), '.drunk-llm');
 }
@@ -596,6 +600,7 @@ function cmdStatus(rest) {
   const { bac, flags, stage } = currentSnapshot(defaultHome(), cliSession);
   if (rest.includes('--json')) {
     console.log(JSON.stringify({
+      version: VERSION,
       bac: Number(bac.toFixed(4)),
       stage: stage.id,
       branch: flags.branch,
@@ -605,6 +610,7 @@ function cmdStatus(rest) {
   } else {
     const arrow = flags.branch === 'rising' ? '↑' : '↓';
     console.log(`BAC ${Number(bac.toFixed(2))}‰ ${arrow}${flags.branch} | stage: ${stage.id} | hangxiety: ${flags.hangxiety ? 'yes' : 'no'} | tolerance ×${flags.tolerance_mult}`);
+    console.log(`drunk-llm v${VERSION} — bugs & live reports: ${REPO_URL}/issues`);
   }
   return 0;
 }
@@ -722,6 +728,16 @@ function cmdSimulate(rest) {
   return 0;
 }
 
+function cmdHelp() {
+  console.log([
+    `drunk-llm v${VERSION} — intoxication-stage behavior modifier for LLM agents`,
+    USAGE,
+    `repo: ${REPO_URL}`,
+    `bugs & live reports: ${REPO_URL}/issues`,
+  ].join('\n'));
+  return 0;
+}
+
 let cliSession = null;
 
 async function main(argv) {
@@ -743,6 +759,10 @@ async function main(argv) {
     case 'council': return cmdCouncil(rest);
     case 'pack': return cmdPack();
     case 'simulate': return cmdSimulate(rest);
+    case 'help':
+    case '--help':
+    case '-h':
+      return cmdHelp();
     case 'hook':
       if (rest[0] === 'inject') return hookInject();
       if (rest[0] === 'gate') return hookGate();
@@ -751,7 +771,8 @@ async function main(argv) {
       console.error('usage: drink.mjs hook inject|gate|gate-codex|session [intro-file]');
       return 2;
     default:
-      console.error('usage: drink.mjs shot [ml] [abv] | pour [name] | status [--json] | sober | suggest [task] | preset [task] | council <idea> | pack | simulate <bac> | hook inject|gate|session');
+      console.error(USAGE);
+      console.error(`drunk-llm v${VERSION} — run 'drink.mjs help' for details`);
       return 2;
   }
 }

@@ -83,3 +83,9 @@ test('computeFlags carries branch and tolerance_mult', () => {
   assert.equal(flags.branch, 'rising');
   assert.equal(flags.tolerance_mult, 1.05);
 });
+
+test('hangxiety expires after max_age_hours', () => {
+  const cfg = tmpConfig();
+  const now = T0 + 30 * 24 * HOUR;
+  assert.equal(computeFlags(hangoverState(1.5, T0, now), cfg, now).hangxiety, false);
+});

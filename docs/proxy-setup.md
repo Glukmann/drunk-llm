@@ -13,6 +13,10 @@ node proxy/server.mjs
 
 `DRUNK_UPSTREAM` overrides the upstream; `DRUNK_PROXY_PORT` overrides the port; `DRUNK_LLM_HOME` overrides the state home.
 
+URL join rule: when the upstream ends in `/v1` and the client path starts with `/v1/`, the prefix is applied once (`https://api.kimi.ai/coding/v1` + `/v1/chat/completions` → `/coding/v1/chat/completions`).
+
+Which sampling keys get injected is configurable via `proxy_inject_keys` in `~/.drunk-llm/config.json` (default `["temperature", "top_p", "min_p"]`). If your upstream rejects `min_p` (it is not an OpenAI-standard field), drop it from the list.
+
 ## Kimi Code provider
 
 Add to `~/.kimi-code/config.toml`:

@@ -108,10 +108,12 @@ export function resolveStage(bac, stages, mult = 1) {
 export function computeFlags(state, config, now = Date.now()) {
   const { bac, branch } = computeBac(state, config, now);
   const h = config.hangxiety;
+  const peakAgeMs = state.peak ? now - state.peak.at : null;
   const hangxiety = Boolean(
     state.peak &&
     state.peak.bac >= h.peak_min &&
-    now - state.peak.at >= h.after_hours * HOUR_MS &&
+    peakAgeMs >= h.after_hours * HOUR_MS &&
+    peakAgeMs <= (h.max_age_hours ?? Infinity) * HOUR_MS &&
     bac < h.bac_below
   );
   return { branch, hangxiety, tolerance_mult: toleranceMultiplier(state.shots, config, now) };

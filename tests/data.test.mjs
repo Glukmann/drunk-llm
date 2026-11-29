@@ -22,7 +22,10 @@ test('config.json parses and carries pinned defaults', () => {
     assert.equal(config[key], value, `config.${key}`);
   }
   assert.deepEqual(config.tolerance, { enabled: true, step: 0.05, cap: 2.0, window_days: 7, min_age_hours: 24 });
-  assert.deepEqual(config.hangxiety, { peak_min: 1.0, after_hours: 8, bac_below: 0.2 });
+  assert.deepEqual(config.hangxiety, { peak_min: 1.0, after_hours: 8, bac_below: 0.2, max_age_hours: 30 });
+  assert.equal(config.proxy_enabled, false);
+  assert.equal(config.proxy_port, 8377);
+  assert.deepEqual(config.proxy_inject_keys, ['temperature', 'top_p', 'min_p']);
 });
 
 const EXPECTED_ORDER = ['sober', 'subclinical', 'euphoria', 'excitement', 'confusion', 'stupor', 'coma', 'overdose'];

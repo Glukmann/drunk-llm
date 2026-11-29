@@ -134,3 +134,42 @@ test('server binds loopback only', async () => {
     assert.equal(server.address().address, '127.0.0.1');
   });
 });
+
+test('path-ful upstream: /v1 prefix is not duplicated', async () => {
+  const home = tmpHome();
+  enableProxy(home);
+  setBac(home, 0.6);
+  const server = createProxy({ home, upstream: `${upstreamUrl}/coding/v1` });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+    await postChat(base);
+    assert.equal(upstream.lastRequest.url, '/coding/v1/chat/completions');
+  } finally {
+    server.close();
+  }
+});
+
+test('proxy_inject_keys limits which sampling keys are injected', async () => {
+  const home = tmpHome();
+  writeFileSync(join(home, 'config.json'), JSON.stringify({ proxy_enabled: true, proxy_inject_keys: ['temperature'] }));
+  setBac(home, 0.6);
+  await withProxy(home, async (base) => {
+    await postChat(base);
+    const sent = JSON.parse(upstream.lastRequest.body);
+    assert.equal(sent.temperature, 0.9);
+    assert.equal(sent.top_p, undefined);
+    assert.equal(sent.min_p, undefined);
+  });
+});
+
+test('corrupt state file fails open: request passes through unchanged', async () => {
+  const home = tmpHome();
+  enableProxy(home);
+  writeFileSync(join(home, 'state.json'), JSON.stringify({ shots: 'nope', bac: 'x' }));
+  await withProxy(home, async (base) => {
+    const resp = await postChat(base);
+    assert.equal(resp.status, 200);
+    assert.equal(upstream.lastRequest.body, chatBody);
+  });
+});

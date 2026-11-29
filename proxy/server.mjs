@@ -7,25 +7,41 @@ import {
 
 const DEFAULT_UPSTREAM = 'https://api.kimi.ai/coding/v1';
 
-export function applySampling(bodyText, hint) {
+const ALL_SAMPLING_KEYS = ['temperature', 'top_p', 'min_p'];
+
+export function applySampling(bodyText, hint, keys = ALL_SAMPLING_KEYS) {
   try {
     const body = JSON.parse(bodyText);
-    return JSON.stringify({ ...body, temperature: hint.temperature, top_p: hint.top_p, min_p: hint.min_p });
+    for (const key of keys) {
+      if (key in hint) body[key] = hint[key];
+    }
+    return JSON.stringify(body);
   } catch {
     return bodyText;
   }
 }
 
-function currentHint(home) {
-  const config = loadConfig(home);
-  if (!config.proxy_enabled) return null;
-  const state = loadState(home);
-  const now = Date.now();
-  const { bac: rawBac } = computeBac(state, config, now);
-  const bac = Math.round(rawBac * 100) / 100;
-  const flags = computeFlags(state, config, now);
-  const stage = resolveStage(bac, loadStages(), flags.tolerance_mult);
-  return stage.id === 'sober' ? null : stage.sampling_hint;
+function joinUrl(upstream, reqUrl) {
+  const base = upstream.replace(/\/+$/, '');
+  if (base.endsWith('/v1') && reqUrl.startsWith('/v1/')) return base + reqUrl.slice(3);
+  return base + reqUrl;
+}
+
+function currentSampling(home) {
+  try {
+    const config = loadConfig(home);
+    if (!config.proxy_enabled) return null;
+    const state = loadState(home);
+    const now = Date.now();
+    const { bac: rawBac } = computeBac(state, config, now);
+    const bac = Math.round(rawBac * 100) / 100;
+    const flags = computeFlags(state, config, now);
+    const stage = resolveStage(bac, loadStages(), flags.tolerance_mult);
+    if (stage.id === 'sober') return null;
+    return { hint: stage.sampling_hint, keys: config.proxy_inject_keys ?? ALL_SAMPLING_KEYS };
+  } catch {
+    return null; // fail open: corrupt state must not break the API path
+  }
 }
 
 export function createProxy({ home = defaultHome(), upstream = process.env.DRUNK_UPSTREAM || DEFAULT_UPSTREAM } = {}) {
@@ -35,17 +51,18 @@ export function createProxy({ home = defaultHome(), upstream = process.env.DRUNK
       for await (const c of req) chunks.push(c);
       let body = Buffer.concat(chunks).toString('utf8');
 
-      const hint = currentHint(home);
-      if (hint && req.method === 'POST' && (req.url ?? '').includes('/chat/completions')) {
-        body = applySampling(body, hint);
+      const sampling = currentSampling(home);
+      if (sampling && req.method === 'POST' && (req.url ?? '').includes('/chat/completions')) {
+        body = applySampling(body, sampling.hint, sampling.keys);
       }
 
       const headers = { ...req.headers };
       delete headers.host;
       delete headers['content-length'];
+      delete headers['transfer-encoding'];
       delete headers.connection;
 
-      const resp = await fetch(`${upstream}${req.url}`, {
+      const resp = await fetch(joinUrl(upstream, req.url ?? ''), {
         method: req.method,
         headers,
         body: ['GET', 'HEAD'].includes(req.method ?? 'GET') ? undefined : body,

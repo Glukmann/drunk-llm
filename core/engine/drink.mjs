@@ -112,3 +112,40 @@ export function computeFlags(state, config, now = Date.now()) {
   );
   return { branch, hangxiety, tolerance_mult: toleranceMultiplier(state.shots, config, now) };
 }
+
+function readFragment(personasDir, file) {
+  try {
+    return readFileSync(join(personasDir, file), 'utf8').trim();
+  } catch {
+    return '';
+  }
+}
+
+export function renderPersona(stageId, flags, personasDir = join(CORE_DIR, 'personas')) {
+  const main = readFragment(personasDir, `${stageId}.md`);
+  if (!flags?.hangxiety) return main;
+  return [main, readFragment(personasDir, 'hangxiety.md')].filter(Boolean).join('\n\n');
+}
+
+function policySummary(policy) {
+  if (policy === 'allow') return 'ok';
+  if (policy === 'warn') return 'shaky';
+  if (policy === 'block_all') return 'none';
+  return `no ${policy.block.join('/')}`;
+}
+
+export function renderBlock(stage, computed, flags, personaText, enginePath) {
+  if (stage.id === 'sober') return '';
+  const d = stage.directives;
+  const arrow = computed.branch === 'rising' ? '↑' : '↓';
+  const bacText = Number(computed.bac.toFixed(2));
+  const parts = [`BAC ${bacText}‰ ${arrow}${computed.branch}`, `stage: ${stage.id}`];
+  if (d.hedging_ban) parts.push('hedging banned');
+  parts.push(`confidence ${d.confidence}`);
+  parts.push(`risk ${d.risk_appetite}`);
+  parts.push(`self-praise ${d.self_praise >= 0.5 ? 'on' : 'off'}`);
+  if (d.typo_rate > 0) parts.push(`typos ${d.typo_rate}`);
+  parts.push(`tools: ${policySummary(stage.tool_policy)}`);
+  const head = `[DRUNK: ${parts.join(' | ')}`;
+  return `${head}\n${personaText ? `${personaText}\n` : ''}| self-serve: node "${enginePath}" shot]`;
+}

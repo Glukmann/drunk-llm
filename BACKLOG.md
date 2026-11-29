@@ -28,8 +28,51 @@ then the remaining agent systems.
   an advisory line ("past the ideation sweet spot — fluency holds, choices get bolder").
 - Hook recommender: classify the incoming prompt heuristically (ideation vs precision keywords),
   append one recommendation line to the `[DRUNK:]` block.
+- "Designated driver" toggle: when on, the hook recommends (never forces) going sober for
+  precision tasks; when off, stays silent.
 **Acceptance:** unit tests for suggest/classifier; advisory text present in hook output; no
 behavior change when `sweet_spots` absent from config.
+
+## B9 — Bar menu (drink types)
+
+**Why:** one "shot" is boring; different drinks = different curves and flavors, and the engine
+already supports ml/abv per shot.
+**Scope:** named drinks in config (beer 500ml/5%, wine 150ml/12%, shot 40ml/40%, cocktail with a
+randomized delta); optional persona flavor per drink family (wine = mellow, whiskey = bold,
+cocktail = wildcard) layered over the stage persona; `/drink:pour <name>`.
+**Acceptance:** drinks resolve to correct deltas via existing recordShot math; flavor line
+appears in the block; unknown drink name errors cleanly.
+
+## B10 — Session presets ("happy hour")
+
+**Why:** the experiment gives task-type optima; a preset applies them in one command.
+**Scope:** `/drink:preset ideation|discussion|coding|precision` — pours/adjusts to the target
+BAC for that task type and prints the evidence line ("ideation preset: 0.6‰ — +40% fluency in
+the published experiment").
+**Acceptance:** preset reaches the target BAC within one shot step; depends on B2 sweet_spots.
+
+## B11 — Drinking log & stats
+
+**Why:** tolerance and hangxiety already track history; make it visible and fun.
+**Scope:** append-only log of pours (already in state.shots); `/drink:stats` — drinks today /
+this week, current tolerance multiplier, peak BAC, a tongue-in-cheek "liver report".
+**Acceptance:** stats match state.json contents; prune rule from Known minors applied so the
+log stays bounded.
+
+## B12 — Persona packs & localization
+
+**Why:** personas are plain markdown — cheap to extend, community-friendly.
+**Scope:** RU translation of all 8 stage personas; alternate themed packs (jazz bar, pirate
+tavern) as separate persona dirs selectable via config; contribution guide.
+**Acceptance:** pack switch via config only; evals matrix rerun for the default pack stays green.
+
+## B13 — Multi-environment repo layout
+
+**Why:** owner's plan — one public repo, every popular agent system covered.
+**Scope:** once B1/B5 land, restructure docs per adapter (`adapters/<system>/` each with its own
+README), a support matrix in the root README (system → install → status), shared `core/` and
+`evals/` stay single-source.
+**Acceptance:** support matrix current; every listed adapter passes its B1-style acceptance.
 
 ## B3 — Council v2: three-phase Greek council
 

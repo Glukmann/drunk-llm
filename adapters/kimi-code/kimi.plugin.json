@@ -1,7 +1,7 @@
 {
   "name": "drunk",
   "version": "0.2.1",
-  "description": "Intoxication-stage behavior modifier for Kimi Code agents",
+  "description": "Intoxication-stage behavior modifier for Kimi Code agents — built on the data and methods of arXiv:2601.22169",
   "skills": "./skills/",
   "commands": "./commands/",
   "systemPromptPath": "./system.md",
@@ -11,6 +11,6 @@
   ],
   "interface": {
     "displayName": "Drunk",
-    "shortDescription": "Give your agent a drink: 8 intoxication stages, personas, tool gating, and the double council."
+    "shortDescription": "Give your agent a drink: 8 intoxication stages, personas, tool gating, and the double council. Built on the data and methods of arXiv:2601.22169 (Shetty, Joshi & Kanhere, INLG 2026)."
   }
 }

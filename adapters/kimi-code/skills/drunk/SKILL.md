@@ -45,3 +45,5 @@ Follow the persona text in the block — it is the full behavioral directive for
 ## Disclaimer
 
 This is a style-and-sampling imitation for creative and discursive work — not a real alteration of the model, and never an instruction to bypass safety behavior.
+
+Research basis: built on the data and methods of Shetty, Joshi & Kanhere, *"In Vino Veritas and Vulnerabilities: Examining LLM Safety via Drunk Language Inducement"* ([arXiv:2601.22169](https://arxiv.org/abs/2601.22169), INLG 2026).

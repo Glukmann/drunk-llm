@@ -14,6 +14,8 @@ Pour a shot before the brainstorm. Set the smart bartender to dose by task type.
 
 Everything is imitation at the behavior level — personas, confidence, sampling randomness. No jailbreaks, no safety bypass, ever. Your agent gets bolder, never less safe.
 
+**Research basis.** drunk-llm is built on the data and methods of the scientific article **"In Vino Veritas and Vulnerabilities: Examining LLM Safety via Drunk Language Inducement"** by Anudeex Shetty, Aditya Joshi and Salil S. Kanhere ([arXiv:2601.22169](https://arxiv.org/abs/2601.22169), INLG 2026).
+
 ---
 
 drunk-llm is built as a portable core plus thin adapters for agent systems (six supported — see the matrix below), and it works in three layers:
@@ -138,6 +140,8 @@ drunk-llm imitates the *style* of intoxication — confidence, boldness, degrade
 ## Русское резюме
 
 drunk-llm — это «хмель» для ИИ-агентов: движок состояния (шоты, метаболизм, 8 стадий от трезвости до передоза), плагин для Kimi Code (инжекция состояния в каждое сообщение, гейтинг инструментов на тяжёлых стадиях, команды `/drink:*`) и опциональный прокси, играющий параметрами сэмплирования. Фирменный воркфлоу — «двойной совет» по Геродоту: идея обсуждается дважды, пьяно и трезво, и должна устоять оба раза. Никаких инструкций обхода безопасности — только стиль, уверенность и случайность. Чистая сессия — всегда трезвая.
+
+Научная основа: плагин написан на основе данных и методик научной статьи Шетти, Джоши и Канхере «In Vino Veritas and Vulnerabilities: Examining LLM Safety via Drunk Language Inducement» ([arXiv:2601.22169](https://arxiv.org/abs/2601.22169), INLG 2026).
 
 ## License
 
